@@ -21,7 +21,11 @@
       "Bash(git add *)",
       "Bash(git remote *)",
       "Bash(git push *)",
-      "Bash(curl -s -o /dev/null -w \"repo now: HTTP %{http_code}\\\\n\" https://github.com/RYashaswinReddy/KeyMUN)"
+      "Bash(curl -s -o /dev/null -w \"repo now: HTTP %{http_code}\\\\n\" https://github.com/RYashaswinReddy/KeyMUN)",
+      "Bash(git rm *)",
+      "Bash(node -e \"const p=require\\('./node_modules/astro/package.json'\\); console.log\\('astro', p.version, '| engines:', JSON.stringify\\(p.engines\\)\\)\")",
+      "Bash(rm -f ADMIN-SETUP.md)",
+      "Bash(python -c ' *)"
     ]
   }
 }
