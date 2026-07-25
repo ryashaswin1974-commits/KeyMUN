@@ -18,7 +18,10 @@
       "Bash(git --version)",
       "Bash(git config *)",
       "Bash(git commit -q -m ' *)",
-      "Bash(git add *)"
+      "Bash(git add *)",
+      "Bash(git remote *)",
+      "Bash(git push *)",
+      "Bash(curl -s -o /dev/null -w \"repo now: HTTP %{http_code}\\\\n\" https://github.com/RYashaswinReddy/KeyMUN)"
     ]
   }
 }
