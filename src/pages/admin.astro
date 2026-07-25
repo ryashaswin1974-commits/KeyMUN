@@ -12,24 +12,62 @@ import siteConfig from '../data/site.json';
   <!-- Absolute path so Decap finds the config regardless of whether the host
        serves this page at /admin or /admin/ (relative lookup 404s otherwise). -->
   <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
+  <!-- Netlify Identity widget — REQUIRED for the git-gateway login flow to work
+       on the deployed site. Without it, clicking "Login with Netlify Identity"
+       has nothing to open and the sign-in silently fails. -->
+  <!-- is:inline keeps Astro from bundling this into an ES module import; the
+       widget is a classic global script that must define window.netlifyIdentity
+       before Decap boots. -->
+  <script is:inline src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  <!-- Inter — same family the main site loads, so the editor matches its typography.
+       (Previously the CSS asked for 'Inter' but never loaded it, silently falling
+       back to the system font.) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
   <title>Content Studio · {siteConfig.siteName}</title>
   <style is:global>
+    /* Mirrors the main site's design tokens (src/styles/global.css) so the
+       editor reads as part of the same product. */
     :root {
-      --k-bg: #08090e;
-      --k-red: #c0102f;
-      --k-red-deep: #700618;
-      --k-gold: #c9a84c;
-      --k-text: #f2f3f7;
+      --k-bg: #08090e;          /* --color-bg */
+      --k-bg-2: #0e1016;        /* --color-bg-2 */
+      --k-bg-card: #12141c;     /* --color-bg-card */
+      --k-keystone: #9A0926;    /* --color-keystone */
+      --k-red: #c0102f;         /* --color-keystone-light */
+      --k-red-deep: #700618;    /* --color-keystone-dark */
+      --k-gold: #c9a84c;        /* --color-gold */
+      --k-text: #f2f3f7;        /* --color-text */
+      --k-text-muted: rgba(242,243,247,0.6);
+      --k-border: rgba(255,255,255,0.07);
+      --k-border-strong: rgba(255,255,255,0.13);
+      --k-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     }
 
     * { box-sizing: border-box; }
 
-    body {
+    /* !important because Decap injects its own light-grey body styles once it
+       boots, which otherwise flashes through on load and on overscroll. */
+    html, body {
       margin: 0;
-      background: var(--k-bg);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--k-bg) !important;
+      font-family: var(--k-font) !important;
       color: var(--k-text);
     }
+
+    /* Match the main site's themed scrollbar rather than the OS default. */
+    html { scrollbar-color: var(--k-border-strong) var(--k-bg); scrollbar-width: thin; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: var(--k-bg); }
+    ::-webkit-scrollbar-thumb {
+      background-color: var(--k-border-strong);
+      border-radius: 999px;
+      border: 2px solid var(--k-bg);
+    }
+    ::-webkit-scrollbar-thumb:hover { background-color: var(--k-red); }
 
     /* ── Branded loading overlay (shown until Decap CMS mounts) ── */
     #cms-loader {
@@ -299,14 +337,23 @@ import siteConfig from '../data/site.json';
 
         // When running the local CMS proxy (npm run cms), Decap shows a single
         // credential-free "Login" button. Auto-click it so the password is the
-        // only thing the user ever enters. (If a git-gateway email form is present
-        // we leave it alone rather than submit empty credentials.)
+        // only thing the user ever enters.
+        //
+        // Deliberately does NOT auto-click the deployed "Login with Netlify
+        // Identity" button: that opens the real sign-in modal, and re-clicking it
+        // on every DOM mutation would reopen the modal each time the user closed
+        // it. Real auth stays user-initiated; only the local passwordless proxy
+        // is auto-advanced, and only once.
+        var autoLoginTried = false;
         function tryAutoLogin(root) {
+          if (autoLoginTried) return false;
           var hasEmail = root.querySelector('input[type="text"], input[type="email"]');
           if (hasEmail) return false;
           var btns = root.querySelectorAll('button');
           for (var i = 0; i < btns.length; i++) {
-            if (/login/i.test(btns[i].textContent || '')) { btns[i].click(); return true; }
+            var label = btns[i].textContent || '';
+            if (/identity/i.test(label)) { autoLoginTried = true; return false; }
+            if (/login/i.test(label)) { autoLoginTried = true; btns[i].click(); return true; }
           }
           return false;
         }

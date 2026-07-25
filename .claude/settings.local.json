@@ -16,7 +16,9 @@
       "Bash(node -e \"const s=require\\('./src/data/site.json'\\); console.log\\(JSON.stringify\\(s.secretaryLetter, null, 2\\)\\)\")",
       "Bash(node -e ' *)",
       "Bash(git --version)",
-      "Bash(git config *)"
+      "Bash(git config *)",
+      "Bash(git commit -q -m ' *)",
+      "Bash(git add *)"
     ]
   }
 }
