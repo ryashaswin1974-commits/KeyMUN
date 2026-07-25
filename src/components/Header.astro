@@ -1,0 +1,476 @@
+---
+import siteConfig from '../data/site.json';
+import navigationData from '../data/navigation.json';
+
+interface Props {
+  currentPage?: string;
+}
+
+const { currentPage } = Astro.props;
+const navItems = navigationData.items;
+const docs = siteConfig.documents ?? {};
+---
+
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <!-- Logo -->
+    <a href="/" class="logo-link" aria-label="KeyMUN Home">
+      <img src="/images/logo-crest.jpg" alt="KeyMUN" class="logo-crest" width="40" height="40" />
+      <span class="logo-text">Key<span class="logo-accent gradient-text">MUN</span></span>
+    </a>
+
+    <!-- Desktop nav -->
+    <nav class="main-nav" id="main-nav" role="navigation" aria-label="Main navigation">
+      <ul class="nav-list">
+        {navItems.map(item => (
+          <>
+            <li>
+              <a
+                href={item.href}
+                class:list={['nav-link', { active: currentPage === item.href }]}
+                aria-current={currentPage === item.href ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+
+            {item.label === 'Schedule' && (
+              <li class="nav-item-dropdown" id="resources-dropdown">
+                <button
+                  type="button"
+                  class="nav-dropdown-trigger"
+                  id="resources-trigger"
+                  aria-haspopup="true"
+                  aria-expanded="false"
+                >
+                  Resources
+                  <svg class="nav-caret" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                    <path d="M2 3.5l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <div class="nav-dropdown-panel">
+                  <a
+                    href={docs.backgroundGuides || '/#documents'}
+                    class="nav-dropdown-item"
+                    target={docs.backgroundGuides ? '_blank' : undefined}
+                    rel={docs.backgroundGuides ? 'noopener' : undefined}
+                  >
+                    <span class="nav-dropdown-dot"></span>
+                    Background Guides
+                  </a>
+                  <a
+                    href={docs.allocationMatrix || '/#documents'}
+                    class="nav-dropdown-item"
+                    target={docs.allocationMatrix ? '_blank' : undefined}
+                    rel={docs.allocationMatrix ? 'noopener' : undefined}
+                  >
+                    <span class="nav-dropdown-dot"></span>
+                    Allocation Matrix
+                  </a>
+                  <a
+                    href={docs.codeOfConduct || '/#documents'}
+                    class="nav-dropdown-item"
+                    target={docs.codeOfConduct ? '_blank' : undefined}
+                    rel={docs.codeOfConduct ? 'noopener' : undefined}
+                  >
+                    <span class="nav-dropdown-dot"></span>
+                    Code of Conduct
+                  </a>
+                  <a href="/#faq" class="nav-dropdown-item">
+                    <span class="nav-dropdown-dot"></span>
+                    FAQs
+                  </a>
+                </div>
+              </li>
+            )}
+          </>
+        ))}
+      </ul>
+
+      {siteConfig.registration.isOpen && (
+        <a href={siteConfig.registration.externalUrl} class="nav-register" target="_blank" rel="noopener">
+          Register
+        </a>
+      )}
+    </nav>
+
+    <!-- Hamburger -->
+    <button id="menu-toggle" class="hamburger" aria-label="Toggle navigation" aria-expanded="false">
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </button>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: var(--z-sticky);
+    padding: var(--space-4) 0;
+    transition: background var(--transition-base), box-shadow var(--transition-base), padding var(--transition-base);
+  }
+
+  /* Scrolled state added via JS */
+  .site-header.scrolled {
+    background: rgba(5, 10, 21, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.06);
+    padding: var(--space-3) 0;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+  }
+
+  /* Logo */
+  .logo-link {
+    text-decoration: none;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .logo-crest {
+    height: 40px;
+    width: 40px;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+    transition: transform var(--transition-base);
+  }
+
+  .logo-text {
+    font-size: var(--text-xl);
+    font-weight: var(--font-extrabold);
+    letter-spacing: -0.03em;
+    color: #fff;
+    transition: transform var(--transition-base);
+  }
+
+  .logo-accent { cursor: inherit; }
+
+  .logo-link:hover .logo-crest,
+  .logo-link:hover .logo-text {
+    transform: scale(1.05);
+  }
+
+  /* Nav */
+  .main-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .nav-list {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: var(--space-1);
+  }
+
+  .nav-link {
+    display: inline-block;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    transition: color var(--transition-base), background var(--transition-base);
+    letter-spacing: 0.01em;
+  }
+
+  .nav-link:hover {
+    color: #fff;
+    background: rgba(255,255,255,0.07);
+  }
+
+  .nav-link.active,
+  .nav-link[aria-current="page"] {
+    color: #fff;
+    font-weight: var(--font-semibold);
+  }
+
+  /* Resources dropdown */
+  .nav-item-dropdown { position: relative; list-style: none; }
+
+  .nav-dropdown-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: var(--space-2) var(--space-3);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    color: rgba(255,255,255,0.75);
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: color var(--transition-base), background var(--transition-base);
+  }
+
+  .nav-dropdown-trigger:hover,
+  .nav-item-dropdown.open .nav-dropdown-trigger {
+    color: #fff;
+    background: rgba(255,255,255,0.07);
+  }
+
+  .nav-caret { transition: transform var(--transition-base); flex-shrink: 0; }
+  .nav-item-dropdown:hover .nav-caret,
+  .nav-item-dropdown.open .nav-caret { transform: rotate(180deg); }
+
+  .nav-dropdown-panel {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    left: 50%;
+    transform: translateX(-50%) translateY(-6px);
+    min-width: 230px;
+    background: rgba(10,11,17,0.98);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-xl);
+    padding: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--transition-base), transform var(--transition-base), visibility var(--transition-base);
+    z-index: var(--z-dropdown);
+  }
+
+  .nav-item-dropdown:hover .nav-dropdown-panel,
+  .nav-item-dropdown.open .nav-dropdown-panel {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .nav-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    transition: color var(--transition-base), background var(--transition-base);
+  }
+
+  .nav-dropdown-item:hover {
+    color: #fff;
+    background: rgba(255,255,255,0.07);
+  }
+
+  .nav-dropdown-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-keystone-light);
+    box-shadow: 0 0 6px var(--color-keystone-glow);
+    flex-shrink: 0;
+  }
+
+  /* Register button */
+  .nav-register {
+    display: inline-block;
+    padding: var(--space-2) var(--space-5);
+    background: var(--color-keystone);
+    color: #fff;
+    font-size: var(--text-sm);
+    font-weight: var(--font-semibold);
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    transition: background var(--transition-base), transform var(--transition-fast);
+    white-space: nowrap;
+    border: 1px solid var(--color-keystone);
+  }
+
+  .nav-register:hover {
+    background: var(--color-keystone-light);
+    border-color: var(--color-keystone-light);
+    transform: translateY(-1px);
+  }
+
+  /* Hamburger */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    width: 40px;
+    height: 40px;
+    padding: var(--space-2);
+    background: transparent;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: border-color var(--transition-base);
+  }
+
+  .hamburger:hover { border-color: rgba(255,255,255,0.3); }
+
+  .bar {
+    display: block;
+    width: 20px;
+    height: 1.5px;
+    background: rgba(255,255,255,0.8);
+    border-radius: 2px;
+    transition: transform var(--transition-base), opacity var(--transition-base);
+  }
+
+  /* Mobile */
+  @media (max-width: 767px) {
+    .hamburger { display: flex; }
+
+    .main-nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2);
+      background: rgba(5, 10, 21, 0.97);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--color-border);
+      padding: var(--space-4) var(--space-5);
+    }
+
+    .main-nav.nav-open { display: flex; }
+
+    .nav-list {
+      flex-direction: column;
+      width: 100%;
+      gap: 0;
+    }
+
+    .nav-link {
+      display: block;
+      padding: var(--space-3) var(--space-2);
+      border-bottom: 1px solid var(--color-border);
+      border-radius: 0;
+    }
+
+    /* On mobile the dropdown expands inline instead of flying out on hover */
+    .nav-item-dropdown { width: 100%; }
+
+    .nav-dropdown-trigger {
+      width: 100%;
+      justify-content: space-between;
+      padding: var(--space-3) var(--space-2);
+      border-bottom: 1px solid var(--color-border);
+      border-radius: 0;
+    }
+
+    .nav-dropdown-panel {
+      position: static;
+      transform: none;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      max-height: 0;
+      overflow: hidden;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      transition: max-height var(--transition-base), padding var(--transition-base);
+    }
+
+    .nav-item-dropdown.open .nav-dropdown-panel {
+      max-height: 260px;
+      padding: var(--space-2) 0 var(--space-2) var(--space-4);
+    }
+
+    .nav-register { width: 100%; text-align: center; margin-top: var(--space-2); }
+  }
+
+  @media (min-width: 768px) {
+    .hamburger { display: none !important; }
+  }
+</style>
+
+<script>
+  // Scroll detection for header bg
+  const header = document.getElementById('site-header');
+  if (header) {
+    const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 40);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  // Hamburger toggle
+  const toggle = document.getElementById('menu-toggle') as HTMLButtonElement | null;
+  const nav    = document.getElementById('main-nav') as HTMLElement | null;
+
+  if (toggle && nav) {
+    toggle.addEventListener('click', () => {
+      const open = nav.classList.toggle('nav-open');
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+    nav.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        nav.classList.remove('nav-open');
+        toggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+    document.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        nav.classList.remove('nav-open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  // Resources dropdown
+  const dropdownItem    = document.getElementById('resources-dropdown') as HTMLElement | null;
+  const dropdownTrigger = document.getElementById('resources-trigger') as HTMLButtonElement | null;
+
+  if (dropdownItem && dropdownTrigger) {
+    const closeDropdown = () => {
+      dropdownItem.classList.remove('open');
+      dropdownTrigger.setAttribute('aria-expanded', 'false');
+    };
+
+    dropdownTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = dropdownItem.classList.toggle('open');
+      dropdownTrigger.setAttribute('aria-expanded', String(open));
+    });
+
+    document.addEventListener('click', (e: MouseEvent) => {
+      if (!dropdownItem.contains(e.target as Node)) closeDropdown();
+    });
+
+    document.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeDropdown();
+    });
+
+    dropdownItem.querySelectorAll('.nav-dropdown-item').forEach(link => {
+      link.addEventListener('click', () => {
+        closeDropdown();
+        nav?.classList.remove('nav-open');
+        toggle?.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+</script>

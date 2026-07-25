@@ -1,0 +1,11 @@
+{
+  "items": [
+    { "label": "Home",        "href": "/" },
+    { "label": "Committees",  "href": "/committees" },
+    { "label": "Secretariat", "href": "/secretariat" },
+    { "label": "Schedule",    "href": "/schedule" },
+    { "label": "Gallery",     "href": "/gallery" },
+    { "label": "Registration","href": "/registration" },
+    { "label": "Contact",     "href": "/contact" }
+  ]
+}

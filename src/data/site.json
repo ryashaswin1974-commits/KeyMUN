@@ -1,0 +1,50 @@
+{
+  "contact": {
+    "email": "keymun@keystoneeducation.in",
+    "phone": "+91 98765 43210",
+    "address": "Sy# 340, Keystone School Road, Financial District, Puppalguda, Hyderabad, Telangana 500032"
+  },
+  "eventDates": {
+    "start": "2026-10-02",
+    "end": "2026-10-04"
+  },
+  "logo": {
+    "light": "/images/logo.svg",
+    "dark": "/images/logo-dark.svg",
+    "alt": "KeyMUN Logo"
+  },
+  "social": {
+    "instagram": "https://www.instagram.com/keymun.2026/?hl=en",
+    "twitter": "",
+    "linkedin": "",
+    "facebook": ""
+  },
+  "tagline": "Keystone Model United Nations Conference",
+  "siteName": "KeyMUN 2026",
+  "location": {
+    "name": "KeyMUN School Campus",
+    "address": "Sy# 340, Keystone School Road, Financial District, Puppalguda, Hyderabad, Telangana 500032",
+    "mapsUrl": "https://maps.app.goo.gl/ywsvGhf1mPMtxZWP7",
+    "embedUrl": ""
+  },
+  "documents": {
+    "backgroundGuides": "",
+    "allocationMatrix": "",
+    "codeOfConduct": ""
+  },
+  "registration": {
+    "isOpen": true,
+    "deadline": "2026-09-15",
+    "externalUrl": "https://forms.google.com/keymun-registration"
+  },
+  "credits": {
+    "developers": "Yashaswin Reddy"
+  },
+  "secretaryLetter": {
+    "enabled": true,
+    "name": "The Secretary-General",
+    "title": "Secretary-General, KeyMUN 2026",
+    "photo": "/images/uploads/images-10-.jpg",
+    "message": "Dear Delegates,\n\nIt is my profound honour to welcome you to KeyMUN 2026. This conference is the culmination of months of dedication from our team, built on a simple belief: that young people, given a seat at the table, can reason through the world's hardest problems and resolve them together.\n\nOver three days of debate, you will represent nations not your own, defend positions you may not hold, and discover that diplomacy is as much about listening as it is about speaking. I encourage you to lean into that discomfort — it is where growth lives.\n\nWe cannot wait to welcome you. Come prepared, come curious, and come ready to represent, reason, and resolve.\n\nWarm regards,"
+  }
+}

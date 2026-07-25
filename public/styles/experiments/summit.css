@@ -1,0 +1,26 @@
+/* Summit — bold, energetic conference */
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600;700&display=swap');
+
+.experiment--summit {
+  --bg: #0d0d12;
+  --bg-alt: #16161f;
+  --text: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.65);
+  --accent: #ff3d57;
+  --accent-2: #7c3aed;
+  --border: rgba(255, 255, 255, 0.1);
+  --display: 'Bebas Neue', Impact, sans-serif;
+  --sans: 'Outfit', system-ui, sans-serif;
+
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+}
+
+.experiment--summit .exp-footer {
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+
+.experiment--summit .exp-footer a { color: var(--accent); }

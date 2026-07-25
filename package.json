@@ -1,0 +1,27 @@
+{
+  "name": "keymun",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "cms": "npx decap-server",
+    "dev:cms": "concurrently \"astro dev\" \"npx decap-server\"",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^7.1.3",
+    "concurrently": "^9.2.4",
+    "decap-cms-app": "^3.14.1",
+    "decap-server": "^3.9.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.9",
+    "typescript": "^6.0.3"
+  }
+}

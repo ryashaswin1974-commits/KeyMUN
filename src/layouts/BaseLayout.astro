@@ -1,0 +1,392 @@
+---
+// Import global styles — global.css is the single entry point;
+// it @imports reset.css and typography.css internally.
+import '../styles/global.css';
+import siteConfig from '../data/site.json';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  noindex?: boolean;
+}
+
+const { 
+  title, 
+  description = siteConfig.tagline, 
+  ogImage,
+  noindex = false 
+} = Astro.props;
+
+const finalOgImage = ogImage || '/images/logo-crest.jpg';
+
+// Construct full title
+const fullTitle = title === siteConfig.siteName ? title : `${title} | ${siteConfig.siteName}`;
+
+// Construct absolute URL for Open Graph
+const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://keymun.org');
+const ogImageURL = new URL(finalOgImage, Astro.site || 'https://keymun.org');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    
+    <!-- SEO Meta Tags -->
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonicalURL} />
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageURL} />
+    <meta property="og:site_name" content={siteConfig.siteName} />
+    
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={canonicalURL} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
+    
+    <!-- Google Fonts: Inter — preconnect for performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Favicon Links -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon.svg" />
+  </head>
+  <body>
+    <!-- Intro loader: a cinematic title-card sequence that plays on every full page load -->
+    <div id="page-loader" role="presentation" aria-hidden="true">
+      <div class="loader-bar loader-bar-top"></div>
+      <div class="loader-bar loader-bar-bottom"></div>
+
+      <div class="loader-stage">
+        <div class="loader-glow"></div>
+        <div class="loader-shockwave"></div>
+
+        <div class="loader-orbits">
+          <div class="lo-ring lo-ring-a"></div>
+          <div class="lo-ring lo-ring-b"></div>
+          <div class="lo-ring lo-ring-c"></div>
+          <div class="lo-core"></div>
+        </div>
+
+        <div class="loader-title-wrap">
+          <h1 class="loader-title">
+            <span class="lt-key">Key</span><span class="lt-mun">MUN</span>
+          </h1>
+          <div class="loader-sweep"></div>
+        </div>
+
+        <p class="loader-subtitle">Model United Nations &middot; 2026</p>
+        <p class="loader-tagline">Represent &middot; Reason &middot; Resolve</p>
+      </div>
+    </div>
+
+    <style>
+      /* Lock scroll while the intro loader is present, no JS needed */
+      body:has(#page-loader) { overflow: hidden; }
+
+      #page-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        overflow: hidden;
+        background: #030309;
+        opacity: 1;
+      }
+
+      #page-loader.closing {
+        animation: loader-root-out 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.6s forwards;
+      }
+
+      @keyframes loader-root-out {
+        to { opacity: 0; visibility: hidden; }
+      }
+
+      /* ── Letterbox bars: the cinematic frame ── */
+      .loader-bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 10vh;
+        background: #000;
+        z-index: 3;
+      }
+      .loader-bar-top { top: 0; }
+      .loader-bar-bottom { bottom: 0; }
+
+      #page-loader.closing .loader-bar-top {
+        animation: bar-out-up 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      #page-loader.closing .loader-bar-bottom {
+        animation: bar-out-down 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      @keyframes bar-out-up   { to { transform: translateY(-100%); } }
+      @keyframes bar-out-down { to { transform: translateY(100%); } }
+
+      /* ── Stage: everything between the letterbox bars ── */
+      .loader-stage {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+      }
+
+      #page-loader.closing .loader-stage {
+        animation: stage-out 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      @keyframes stage-out {
+        to { opacity: 0; scale: 1.05; }
+      }
+
+      .loader-glow {
+        position: absolute;
+        width: 70vmax;
+        height: 70vmax;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(192, 16, 47, 0.24) 0%, rgba(201, 168, 76, 0.09) 45%, transparent 70%);
+        pointer-events: none;
+        opacity: 0;
+        animation: glow-in 1s ease forwards, glow-pulse 2.4s ease-in-out 1s infinite;
+      }
+      @keyframes glow-in { to { opacity: 1; } }
+      @keyframes glow-pulse {
+        0%, 100% { scale: 1;    opacity: 0.85; }
+        50%      { scale: 1.08; opacity: 1; }
+      }
+
+      /* ── Shockwave burst ── */
+      .loader-shockwave {
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 2px solid #c9a84c;
+        translate: 0 -18%;
+        scale: 0;
+        opacity: 0.9;
+        animation: shockwave-burst 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+      }
+      @keyframes shockwave-burst {
+        to { scale: 16; opacity: 0; border-width: 0.5px; }
+      }
+
+      /* ── Orbital rings assembling ── */
+      .loader-orbits {
+        position: relative;
+        width: min(280px, 60vw);
+        height: min(280px, 60vw);
+        margin-bottom: 0.5rem;
+      }
+
+      .lo-ring {
+        position: absolute;
+        border-radius: 50%;
+        border: 1px solid transparent;
+        scale: 0;
+        opacity: 0;
+      }
+
+      .lo-ring-a {
+        inset: 0;
+        border-color: rgba(201, 168, 76, 0.55);
+        animation: ring-pop 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+      }
+      .lo-ring-b {
+        inset: 13%;
+        border-style: dashed;
+        border-color: rgba(192, 16, 47, 0.5);
+        animation: ring-pop 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.26s forwards,
+                   ring-spin 7s linear 1s infinite;
+      }
+      .lo-ring-c {
+        inset: 27%;
+        border-color: rgba(255, 255, 255, 0.32);
+        animation: ring-pop 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.37s forwards,
+                   ring-spin-rev 10s linear 1s infinite;
+      }
+      @keyframes ring-pop { to { scale: 1; opacity: 1; } }
+      @keyframes ring-spin { to { rotate: 360deg; } }
+      @keyframes ring-spin-rev { to { rotate: -360deg; } }
+
+      .lo-core {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 22%;
+        height: 22%;
+        translate: -50% -50%;
+        scale: 0;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #fff 0%, #f0d67e 24%, #c0102f 62%, #700618 100%);
+        box-shadow: 0 0 50px 8px rgba(192, 16, 47, 0.55), 0 0 26px 4px rgba(201, 168, 76, 0.45);
+        animation: core-pop 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.48s forwards;
+      }
+      @keyframes core-pop { to { scale: 1; } }
+
+      /* ── Title: swept-light reveal + gentle letter-spacing settle ──
+         letter-spacing starts small (0.12em, not the dramatic-but-overflowing
+         0.5em this used to be) so "KeyMUN" never exceeds the viewport width
+         at any point mid-animation, on any screen size. */
+      .loader-title-wrap {
+        position: relative;
+        max-width: 92vw;
+      }
+
+      .loader-title {
+        margin: 0;
+        font-size: clamp(2.5rem, 8vw, 5rem);
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        line-height: 1.2;
+        color: #fff;
+        white-space: nowrap;
+        clip-path: inset(-20% 100% -20% 0);
+        animation: title-reveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.9s forwards,
+                   title-tighten 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.9s forwards;
+      }
+      @keyframes title-reveal { to { clip-path: inset(-20% 0% -20% 0); } }
+      @keyframes title-tighten { to { letter-spacing: -0.02em; } }
+
+      .lt-mun {
+        background: linear-gradient(120deg, #c0102f 0%, #c9a84c 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: transparent;
+      }
+
+      .loader-sweep {
+        position: absolute;
+        top: 0;
+        left: -35%;
+        width: 30%;
+        height: 100%;
+        background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+        transform: skewX(-20deg);
+        opacity: 0;
+        mix-blend-mode: overlay;
+        animation: sweep-move 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.9s forwards;
+      }
+      @keyframes sweep-move {
+        0%   { left: -35%; opacity: 0.9; }
+        100% { left: 135%;  opacity: 0; }
+      }
+
+      .loader-subtitle,
+      .loader-tagline {
+        margin: 0;
+        opacity: 0;
+        text-transform: uppercase;
+        transform: translateY(10px);
+        animation: text-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      .loader-subtitle {
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.25em;
+        color: rgba(255, 255, 255, 0.75);
+        animation-delay: 1.65s;
+      }
+
+      .loader-tagline {
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        color: #c9a84c;
+        animation-delay: 1.85s;
+      }
+
+      @keyframes text-in {
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #page-loader { display: none; }
+      }
+
+      @media (max-width: 640px) {
+        .loader-bar { height: 7vh; }
+      }
+    </style>
+
+    <slot />
+    <!-- Global scroll animation observer -->
+    <script>
+      const obs = new IntersectionObserver(
+        entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
+        { threshold: 0.12 }
+      );
+      document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+
+      // Pause continuous ambient animations (hero orbs/orbital system, bottle-scroll
+      // sway, etc.) while their section is off-screen, so the browser isn't doing
+      // pointless work for animations nobody can see — the main lever for overall
+      // scroll smoothness on longer pages.
+      const animScopes = document.querySelectorAll('.anim-scope');
+      if (animScopes.length) {
+        const animObs = new IntersectionObserver(
+          entries => entries.forEach(e => e.target.classList.toggle('anim-offscreen', !e.isIntersecting)),
+          { rootMargin: '200px 0px' }
+        );
+        animScopes.forEach(el => animObs.observe(el));
+      }
+    </script>
+
+    <script>
+      // Intro loader sequencing
+      const loader = document.getElementById('page-loader');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (loader) {
+        if (reduceMotion) {
+          loader.remove();
+        } else {
+          const MIN_DISPLAY = 2850; // lets the full cinematic sequence play out before cutting away
+          const MAX_WAIT = 4200;
+          const start = performance.now();
+          let dismissed = false;
+
+          const dismiss = () => {
+            if (dismissed) return;
+            dismissed = true;
+            const elapsed = performance.now() - start;
+            const wait = Math.max(0, MIN_DISPLAY - elapsed);
+            setTimeout(() => {
+              loader.classList.add('closing');
+              setTimeout(() => loader.remove(), 1450);
+            }, wait);
+          };
+
+          if (document.readyState === 'complete') {
+            dismiss();
+          } else {
+            window.addEventListener('load', dismiss, { once: true });
+          }
+          // Safety net: never let the loader outlive this, even if 'load' stalls
+          setTimeout(dismiss, MAX_WAIT);
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,85 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import CTAButton from '../components/CTAButton.astro';
+---
+
+<PageLayout title="Page Not Found" noindex={true}>
+  <div class="not-found">
+    <div class="orb"></div>
+    <div class="container not-found-content">
+      <p class="error-code">404</p>
+      <h1 class="not-found-title">Page Not Found</h1>
+      <p class="not-found-text">The page you're looking for doesn't exist or may have been moved.</p>
+      <div class="not-found-actions">
+        <CTAButton text="← Back to Home" href="/" variant="primary" />
+        <CTAButton text="View Committees" href="/committees" variant="secondary" />
+      </div>
+    </div>
+  </div>
+</PageLayout>
+
+<style>
+  .not-found {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding-top: 80px;
+  }
+
+  .orb {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -60%);
+    width: 600px;
+    height: 400px;
+    background: radial-gradient(ellipse, rgba(154,9,38,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .not-found-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: var(--space-20) 0;
+  }
+
+  .error-code {
+    font-size: 8rem;
+    font-weight: var(--font-extrabold);
+    letter-spacing: -0.06em;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 0 0 var(--space-4);
+  }
+
+  .not-found-title {
+    font-size: var(--text-3xl);
+    font-weight: var(--font-bold);
+    color: var(--color-text);
+    margin: 0 0 var(--space-5);
+  }
+
+  .not-found-text {
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+    margin: 0 0 var(--space-10);
+    max-width: 36ch;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-4);
+  }
+</style>

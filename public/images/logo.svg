@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60" width="200" height="60">
+  <defs>
+    <linearGradient id="keymunGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c0102f"/>
+      <stop offset="100%" stop-color="#c9a84c"/>
+    </linearGradient>
+  </defs>
+  <text x="4" y="38" font-family="Inter, sans-serif" font-size="22" font-weight="800" fill="#f2f3f7" letter-spacing="-0.5">Key</text>
+  <text x="52" y="38" font-family="Inter, sans-serif" font-size="22" font-weight="800" fill="url(#keymunGradient)" letter-spacing="-0.5">MUN</text>
+  <text x="116" y="38" font-family="Inter, sans-serif" font-size="13" font-weight="400" fill="rgba(242,243,247,0.4)">2024</text>
+</svg>

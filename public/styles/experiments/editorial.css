@@ -1,0 +1,26 @@
+/* Editorial — light diplomatic stationery */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;500;600&display=swap');
+
+.experiment--editorial {
+  --bg: #f7f3eb;
+  --bg-alt: #efe8dc;
+  --text: #1a1f2e;
+  --text-muted: #5c6370;
+  --accent: #9A0926;
+  --accent-soft: rgba(154, 9, 38, 0.08);
+  --border: rgba(26, 31, 46, 0.12);
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'Source Sans 3', system-ui, sans-serif;
+
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+}
+
+.experiment--editorial .exp-footer {
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+
+.experiment--editorial .exp-footer a { color: var(--accent); }

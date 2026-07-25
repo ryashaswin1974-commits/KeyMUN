@@ -1,0 +1,299 @@
+---
+import ExperimentLayout from '../../layouts/ExperimentLayout.astro';
+import { getCollection } from 'astro:content';
+import siteConfig from '../../data/site.json';
+
+const committees = await getCollection('committees', ({ data }) => data.published);
+const featured = committees.filter(c => c.data.featured).slice(0, 3);
+---
+
+<ExperimentLayout title="Editorial" variant="editorial" variantLabel="Editorial">
+  <section class="ed-hero">
+    <div class="ed-hero-inner">
+      <p class="ed-issue">Official Conference Brief · Vol. I</p>
+      <h1>Key<span>MUN</span> 2024</h1>
+      <p class="ed-deck">Model United Nations Conference</p>
+      <hr class="ed-rule" />
+      <p class="ed-lead">
+        Represent. Reason. Resolve. — Three days of diplomacy in Hyderabad,
+        October 2–4, 2024.
+      </p>
+      <div class="ed-actions">
+        <a href={siteConfig.registration.externalUrl} class="ed-btn ed-btn--primary">Register</a>
+        <a href="/committees" class="ed-btn ed-btn--ghost">Committees</a>
+      </div>
+    </div>
+    <aside class="ed-seal" aria-hidden="true">
+      <div class="seal-ring">
+        <span>KEY</span>
+        <span>MUN</span>
+        <span>2024</span>
+      </div>
+    </aside>
+  </section>
+
+  <section class="ed-about">
+    <div class="ed-col ed-col--main">
+      <h2>About the Conference</h2>
+      <p>
+        KeyMUN brings together student diplomats from across the country for intensive
+        debate, resolution drafting, and leadership development. Committees span beginner
+        to advanced levels.
+      </p>
+      <dl class="ed-facts">
+        <div><dt>Opens</dt><dd>Oct 2, 2024</dd></div>
+        <div><dt>Closes</dt><dd>Oct 4, 2024</dd></div>
+        <div><dt>Venue</dt><dd>Hyderabad</dd></div>
+        <div><dt>Deadline</dt><dd>Sep 15, 2024</dd></div>
+      </dl>
+    </div>
+    <div class="ed-col ed-col--side">
+      <blockquote class="ed-quote">
+        "Diplomacy is the art of letting someone else have your way."
+        <cite>— Dan Pena</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="ed-committees">
+    <h2>Featured Committees</h2>
+    <div class="ed-grid">
+      {featured.map(c => (
+        <article class="ed-card">
+          <h3>{c.data.shortName ?? c.data.name}</h3>
+          <p class="ed-topic">{c.data.topic}</p>
+          <p>{c.data.description.slice(0, 120)}…</p>
+          <a href={`/committees/${c.id}`}>Read briefing →</a>
+        </article>
+      ))}
+    </div>
+  </section>
+</ExperimentLayout>
+
+<style is:global>
+  .experiment--editorial .ed-hero {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 3rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 4rem 1.5rem 3rem;
+    align-items: center;
+  }
+
+  @media (max-width: 768px) {
+    .experiment--editorial .ed-hero { grid-template-columns: 1fr; }
+    .experiment--editorial .ed-seal { display: none; }
+  }
+
+  .experiment--editorial .ed-issue {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 0 0 1rem;
+  }
+
+  .experiment--editorial .ed-hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    font-weight: 700;
+    line-height: 0.95;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  .experiment--editorial .ed-hero h1 span { color: var(--accent); font-style: italic; }
+
+  .experiment--editorial .ed-deck {
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    font-style: italic;
+    color: var(--text-muted);
+    margin: 0.5rem 0 0;
+  }
+
+  .experiment--editorial .ed-rule {
+    border: none;
+    border-top: 2px solid var(--text);
+    width: 4rem;
+    margin: 1.5rem 0;
+  }
+
+  .experiment--editorial .ed-lead {
+    font-size: 1.1rem;
+    line-height: 1.7;
+    max-width: 42ch;
+    margin: 0 0 2rem;
+  }
+
+  .experiment--editorial .ed-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+  .experiment--editorial .ed-btn {
+    padding: 0.75rem 1.75rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    letter-spacing: 0.03em;
+    transition: all 0.2s;
+  }
+
+  .experiment--editorial .ed-btn--primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .experiment--editorial .ed-btn--primary:hover { background: #700618; }
+
+  .experiment--editorial .ed-btn--ghost {
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .experiment--editorial .ed-btn--ghost:hover { border-color: var(--text); }
+
+  .experiment--editorial .ed-seal {
+    width: 200px;
+    height: 200px;
+  }
+
+  .experiment--editorial .seal-ring {
+    width: 100%;
+    height: 100%;
+    border: 3px double var(--accent);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    gap: 0.25rem;
+  }
+
+  .experiment--editorial .ed-about {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 3rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-alt);
+  }
+
+  @media (max-width: 768px) {
+    .experiment--editorial .ed-about { grid-template-columns: 1fr; }
+  }
+
+  .experiment--editorial .ed-about h2,
+  .experiment--editorial .ed-committees h2 {
+    font-family: var(--serif);
+    font-size: 2rem;
+    font-weight: 600;
+    margin: 0 0 1.25rem;
+  }
+
+  .experiment--editorial .ed-about p {
+    line-height: 1.75;
+    color: var(--text-muted);
+    margin: 0 0 1.5rem;
+  }
+
+  .experiment--editorial .ed-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .experiment--editorial .ed-facts dt {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+  }
+
+  .experiment--editorial .ed-facts dd {
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0.15rem 0 0;
+    color: var(--accent);
+  }
+
+  .experiment--editorial .ed-quote {
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    font-style: italic;
+    line-height: 1.5;
+    margin: 0;
+    padding-left: 1.5rem;
+    border-left: 3px solid var(--accent);
+  }
+
+  .experiment--editorial .ed-quote cite {
+    display: block;
+    font-size: 0.85rem;
+    font-style: normal;
+    margin-top: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .experiment--editorial .ed-committees {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 5rem;
+  }
+
+  .experiment--editorial .ed-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .experiment--editorial .ed-card {
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    background: #fff;
+  }
+
+  .experiment--editorial .ed-level {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .experiment--editorial .ed-card h3 {
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    margin: 0.5rem 0;
+  }
+
+  .experiment--editorial .ed-topic {
+    font-style: italic;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin: 0 0 0.75rem;
+  }
+
+  .experiment--editorial .ed-card p {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+    margin: 0 0 1rem;
+  }
+
+  .experiment--editorial .ed-card a {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+  }
+</style>

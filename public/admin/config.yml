@@ -1,0 +1,209 @@
+backend:
+  name: git-gateway
+  branch: main
+
+# ─── LOCAL DEVELOPMENT ───────────────────────────────────────────────────────
+# When running locally with `npm run dev:cms`, this lets you edit content
+# directly on disk without needing Netlify or a git account.
+# Remove or comment out local_backend before deploying to production.
+# local_backend: true
+# ─────────────────────────────────────────────────────────────────────────────
+
+media_folder: "public/images/uploads"
+public_folder: "/images/uploads"
+
+logo_url: "/images/logo.svg"
+
+collections:
+
+  # ── Committees ──────────────────────────────────────────
+  - name: "committees"
+    label: "Committees"
+    folder: "src/content/committees"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Committee Name", name: "name", widget: "string", required: true }
+      - { label: "Short Name (e.g. UNSC)", name: "shortName", widget: "string", required: false }
+      - { label: "Topic / Agenda", name: "topic", widget: "string", required: true }
+      - { label: "Committee Image", name: "image", widget: "image", required: false,
+          hint: "Shown above the description on the committee card" }
+      - { label: "Description", name: "description", widget: "text", required: true }
+      - label: "Chair Members"
+        name: "chairs"
+        widget: "list"
+        required: false
+        label_singular: "Chair"
+        summary: "{{fields.name}} — {{fields.role}}"
+        hint: "Shown at the top of the committee page."
+        fields:
+          - { label: "Name", name: "name", widget: "string", required: true }
+          - { label: "Role", name: "role", widget: "string", required: false,
+              hint: "e.g. Chairperson, Vice-Chair, Director" }
+          - { label: "Photo", name: "photo", widget: "image", required: false }
+      - { label: "Display Order", name: "order", widget: "number", value_type: "int", default: 0 }
+      - { label: "Published (visible on site)", name: "published", widget: "boolean", default: true }
+      - { label: "Featured (show on homepage)", name: "featured", widget: "boolean", default: false }
+      - { label: "Full Description / Study Guide (Markdown)", name: "body", widget: "markdown", required: false }
+
+  # ── Secretariat ─────────────────────────────────────────
+  - name: "secretariat"
+    label: "Secretariat"
+    folder: "src/content/secretariat"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Full Name", name: "name", widget: "string", required: true }
+      - { label: "Position / Role", name: "position", widget: "string", required: true }
+      - { label: "Photo", name: "photo", widget: "image", required: false }
+      - { label: "Email Address", name: "email", widget: "string", required: false }
+      - { label: "Tier", name: "tier", widget: "select",
+          options: ["executive", "senior", "core"], default: "core" }
+      - { label: "Display Order", name: "order", widget: "number", value_type: "int", default: 0 }
+      - { label: "Published", name: "published", widget: "boolean", default: true }
+      - { label: "Biography (Markdown)", name: "body", widget: "markdown", required: false }
+
+  # ── Schedule ────────────────────────────────────────────
+  - name: "schedule"
+    label: "Schedule"
+    folder: "src/content/schedule"
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { label: "Event Title", name: "title", widget: "string", required: true }
+      - { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: true }
+      - { label: "Start Time (HH:mm)", name: "startTime", widget: "string",
+          pattern: ['^([01]\d|2[0-3]):([0-5]\d)$', "Use 24h format e.g. 09:30"] }
+      - { label: "End Time (HH:mm)", name: "endTime", widget: "string",
+          pattern: ['^([01]\d|2[0-3]):([0-5]\d)$', "Use 24h format e.g. 17:00"] }
+      - { label: "Location / Room", name: "location", widget: "string", required: false }
+      - { label: "Event Type", name: "eventType", widget: "select",
+          options: ["session", "social", "ceremony", "break"], default: "session" }
+      - { label: "Short Description", name: "description", widget: "text", required: false }
+      - { label: "Published", name: "published", widget: "boolean", default: true }
+      - { label: "Event Details (Markdown)", name: "body", widget: "markdown", required: false }
+
+  # ── Gallery ─────────────────────────────────────────────
+  - name: "gallery"
+    label: "Gallery"
+    folder: "src/content/gallery"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Title", name: "title", widget: "string", required: true }
+      - { label: "Image", name: "image", widget: "image", required: true }
+      - { label: "Caption", name: "caption", widget: "string", required: false }
+      - { label: "Category", name: "category", widget: "select",
+          options: ["ceremony", "committees", "social", "general"], default: "general" }
+      - { label: "Display Order", name: "order", widget: "number", value_type: "int", default: 0 }
+      - { label: "Published", name: "published", widget: "boolean", default: true }
+
+  # ── Announcements ───────────────────────────────────────
+  - name: "announcements"
+    label: "📣 Announcements"
+    folder: "src/content/announcements"
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}}  ·  {{date}}"
+    sortable_fields: ['date', 'pinned']
+    fields:
+      - { label: "Title", name: "title", widget: "string", required: true }
+      - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: "Summary", name: "summary", widget: "text", required: true,
+          hint: "Short blurb shown in the Latest Updates section on the homepage." }
+      - { label: "Pinned (show first)", name: "pinned", widget: "boolean", default: false }
+      - { label: "Published", name: "published", widget: "boolean", default: true }
+
+  # ── FAQ ─────────────────────────────────────────────────
+  - name: "faq"
+    label: "❓ FAQ"
+    folder: "src/content/faq"
+    create: true
+    slug: "{{slug}}"
+    summary: "{{question}}"
+    sortable_fields: ['order']
+    fields:
+      - { label: "Question", name: "question", widget: "string", required: true }
+      - { label: "Answer", name: "answer", widget: "text", required: true }
+      - { label: "Display Order", name: "order", widget: "number", value_type: "int", default: 0 }
+      - { label: "Published", name: "published", widget: "boolean", default: true }
+
+  # ── Site Settings ────────────────────────────────────────
+  - name: "settings"
+    label: "⚙️ Site Settings"
+    files:
+      - label: "General Settings"
+        name: "site"
+        file: "src/data/site.json"
+        fields:
+          - { label: "Site Name", name: "siteName", widget: "string" }
+          - { label: "Tagline", name: "tagline", widget: "string" }
+          - label: "Event Dates"
+            name: "eventDates"
+            widget: "object"
+            fields:
+              - { label: "Start Date", name: "start", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+              - { label: "End Date", name: "end", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+          - label: "Contact Information"
+            name: "contact"
+            widget: "object"
+            fields:
+              - { label: "Email", name: "email", widget: "string" }
+              - { label: "Phone", name: "phone", widget: "string" }
+              - { label: "Address", name: "address", widget: "text" }
+          - label: "📍 Location / Venue"
+            name: "location"
+            widget: "object"
+            fields:
+              - { label: "Venue Name", name: "name", widget: "string",
+                  hint: "e.g. CHIREC ISRP Campus" }
+              - { label: "Full Address", name: "address", widget: "text",
+                  hint: "This shows in the location card on the homepage" }
+              - { label: "Google Maps Link",  name: "mapsUrl",  widget: "string",
+                  hint: "Paste the URL from Google Maps — visitors click this to open maps" }
+              - { label: "Google Maps Embed URL", name: "embedUrl", widget: "string",
+                  hint: "From Google Maps: Share → Embed a map → copy the src URL only",
+                  required: false }
+          - label: "Social Media"
+            name: "social"
+            widget: "object"
+            fields:
+              - { label: "Instagram URL", name: "instagram", widget: "string", required: false }
+              - { label: "Twitter URL",   name: "twitter",   widget: "string", required: false }
+              - { label: "LinkedIn URL",  name: "linkedin",  widget: "string", required: false }
+              - { label: "Facebook URL",  name: "facebook",  widget: "string", required: false }
+          - label: "Registration"
+            name: "registration"
+            widget: "object"
+            fields:
+              - { label: "Registration Open?", name: "isOpen",      widget: "boolean" }
+              - { label: "Deadline Date",       name: "deadline",    widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+              - { label: "Registration Form URL",name: "externalUrl", widget: "string" }
+          - label: "✉️ Secretary-General's Letter"
+            name: "secretaryLetter"
+            widget: "object"
+            hint: "The welcome letter shown on the homepage."
+            fields:
+              - { label: "Show on homepage", name: "enabled", widget: "boolean", default: true }
+              - { label: "Name", name: "name", widget: "string",
+                  hint: "Signature name, e.g. the Secretary-General's name" }
+              - { label: "Title", name: "title", widget: "string",
+                  hint: "e.g. Secretary-General, KeyMUN 2024" }
+              - { label: "Photo", name: "photo", widget: "image", required: false }
+              - { label: "Message", name: "message", widget: "text",
+                  hint: "The body of the letter. Separate paragraphs with a blank line." }
+          - label: "📄 Documents"
+            name: "documents"
+            widget: "object"
+            hint: "Upload or link the conference documents. Leave a field blank to show 'Coming soon'."
+            fields:
+              - { label: "Background Guides", name: "backgroundGuides", widget: "file", required: false }
+              - { label: "Allocation Matrix", name: "allocationMatrix", widget: "file", required: false }
+              - { label: "Code of Conduct",   name: "codeOfConduct",   widget: "file", required: false }
+          - label: "🧑‍💻 Credits"
+            name: "credits"
+            widget: "object"
+            fields:
+              - { label: "Developed By", name: "developers", widget: "text",
+                  hint: "One name per line. Shown in the footer as 'Developed by A & B'.",
+                  default: "Akshaj Velpula\nAditya Tirumalai" }

@@ -1,0 +1,146 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import siteConfig from '../data/site.json';
+---
+
+<PageLayout title="Contact" description="Get in touch with the KeyMUN organizing team." currentPage="/contact">
+  <div class="page-wrapper">
+    <section class="page-hero">
+      <div class="container">
+        <p class="eyebrow">Get in touch</p>
+        <h1 class="page-title">Contact Us</h1>
+        <p class="page-subtitle">We'd love to hear from you. Reach out via any of the channels below.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="contact-grid">
+          <div class="contact-card glass">
+            <div class="contact-icon">✉</div>
+            <h3 class="contact-name">Email</h3>
+            <a href={`mailto:${siteConfig.contact.email}`} class="contact-value">{siteConfig.contact.email}</a>
+            <p class="contact-note">We aim to respond within 24–48 hours.</p>
+          </div>
+
+          {siteConfig.contact.phone && (
+            <div class="contact-card glass">
+              <div class="contact-icon">☎</div>
+              <h3 class="contact-name">Phone</h3>
+              <p class="contact-value">{siteConfig.contact.phone}</p>
+              <p class="contact-note">Available Monday–Friday, 9am–5pm IST.</p>
+            </div>
+          )}
+
+          {siteConfig.contact.address && (
+            <div class="contact-card glass">
+              <div class="contact-icon">⌖</div>
+              <h3 class="contact-name">Location</h3>
+              <address class="contact-value">{siteConfig.contact.address}</address>
+            </div>
+          )}
+        </div>
+
+        <div class="social-section">
+          <h2 class="social-heading">Follow Us</h2>
+          <div class="social-grid">
+            {siteConfig.social.instagram && (
+              <a href={siteConfig.social.instagram} class="social-card glass" target="_blank" rel="noopener noreferrer">
+                <span class="social-label">Instagram</span>
+                <span class="social-handle">@keymun</span>
+              </a>
+            )}
+            {siteConfig.social.twitter && (
+              <a href={siteConfig.social.twitter} class="social-card glass" target="_blank" rel="noopener noreferrer">
+                <span class="social-label">Twitter / X</span>
+                <span class="social-handle">@keymun</span>
+              </a>
+            )}
+            {siteConfig.social.linkedin && (
+              <a href={siteConfig.social.linkedin} class="social-card glass" target="_blank" rel="noopener noreferrer">
+                <span class="social-label">LinkedIn</span>
+                <span class="social-handle">KeyMUN</span>
+              </a>
+            )}
+            {siteConfig.social.facebook && (
+              <a href={siteConfig.social.facebook} class="social-card glass" target="_blank" rel="noopener noreferrer">
+                <span class="social-label">Facebook</span>
+                <span class="social-handle">KeyMUN</span>
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</PageLayout>
+
+<style>
+  .page-wrapper { padding-top: 80px; }
+
+  .page-hero {
+    padding: var(--space-20) 0 var(--space-12);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .eyebrow { font-size: var(--text-xs); font-weight: var(--font-semibold); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-primary); margin: 0 0 var(--space-3); }
+  .page-title { font-size: var(--text-4xl); font-weight: var(--font-extrabold); letter-spacing: -0.03em; color: var(--color-text); margin: 0 0 var(--space-4); }
+  .page-subtitle { font-size: var(--text-lg); color: var(--color-text-muted); margin: 0; max-width: 50ch; }
+
+  .section { padding: var(--space-12) 0 var(--space-24); display: flex; flex-direction: column; gap: var(--space-16); }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+
+  @media (min-width: 640px) { .contact-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .contact-grid { grid-template-columns: repeat(3, 1fr); } }
+
+  .contact-card {
+    border-radius: var(--radius-2xl);
+    padding: var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    transition: border-color var(--transition-base), transform var(--transition-base);
+  }
+
+  .contact-card:hover { border-color: rgba(154,9,38,0.25); transform: translateY(-3px); }
+
+  .contact-icon { font-size: 1.8rem; margin-bottom: var(--space-2); }
+
+  .contact-name { font-size: var(--text-lg); font-weight: var(--font-bold); color: var(--color-text); margin: 0; }
+
+  .contact-value { font-style: normal; font-size: var(--text-base); font-weight: var(--font-medium); color: var(--color-primary); text-decoration: none; margin: 0; }
+  a.contact-value:hover { text-decoration: underline; }
+
+  .contact-note { font-size: var(--text-sm); color: var(--color-text-faint); margin: 0; }
+
+  /* Social */
+  .social-heading { font-size: var(--text-2xl); font-weight: var(--font-bold); color: var(--color-text); margin: 0 0 var(--space-6); }
+
+  .social-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 768px) { .social-grid { grid-template-columns: repeat(4, 1fr); } }
+
+  .social-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    border-radius: var(--radius-2xl);
+    text-decoration: none;
+    transition: border-color var(--transition-base), transform var(--transition-base);
+  }
+
+  .social-card:hover { border-color: rgba(154,9,38,0.3); transform: translateY(-3px); }
+
+  .social-label { font-size: var(--text-sm); font-weight: var(--font-semibold); color: var(--color-text); }
+  .social-handle { font-size: var(--text-xs); color: var(--color-text-faint); }
+</style>

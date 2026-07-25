@@ -1,0 +1,156 @@
+---
+interface Props {
+  name: string;
+  shortName?: string;
+  topic: string;
+  image?: string;
+  description: string;
+  slug: string;
+  featured?: boolean;
+}
+
+const { name, shortName, topic, image, description, slug, featured = false } = Astro.props;
+---
+
+<article class="committee-card">
+  {featured && <span class="badge-featured">Featured</span>}
+
+  <div class="card-top">
+    {shortName && <p class="short-name">{shortName}</p>}
+    <h3 class="card-name">{name}</h3>
+  </div>
+
+  <p class="card-topic">{topic}</p>
+
+  <div class="card-image-wrap">
+    <img
+      src={image || '/images/committees/placeholder.svg'}
+      alt={`${name} committee image`}
+      class="card-image"
+      loading="lazy"
+    />
+  </div>
+
+  <p class="card-description">{description}</p>
+
+  <a href={`/committees/${slug}`} class="card-link">
+    Read more
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path d="M1 7h12M7 1l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </a>
+</article>
+
+<style>
+  .committee-card {
+    position: relative;
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    padding: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    transition: border-color var(--transition-base), transform var(--transition-base), box-shadow var(--transition-base);
+  }
+
+  .committee-card:hover {
+    border-color: rgba(154,9,38,0.4);
+    transform: translateY(-5px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(154,9,38,0.15), 0 0 20px rgba(154,9,38,0.1);
+  }
+
+  /* Featured badge */
+  .badge-featured {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    background: rgba(212,175,55,0.15);
+    color: var(--color-gold);
+    border: 1px solid rgba(212,175,55,0.3);
+    font-size: var(--text-xs);
+    font-weight: var(--font-semibold);
+    padding: 2px var(--space-3);
+    border-radius: var(--radius-full);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .card-top {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .short-name {
+    font-size: var(--text-xs);
+    font-weight: var(--font-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-keystone-light);
+    margin: 0;
+  }
+
+  .card-name {
+    font-size: var(--text-xl);
+    font-weight: var(--font-bold);
+    line-height: 1.2;
+    color: var(--color-text);
+    margin: 0;
+    padding-right: var(--space-12); /* space for featured badge */
+  }
+
+  .card-topic {
+    font-size: var(--text-sm);
+    font-style: italic;
+    color: var(--color-text-muted);
+    margin: 0;
+    line-height: var(--leading-relaxed);
+  }
+
+  .card-image-wrap {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--color-border);
+  }
+
+  .card-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform var(--transition-base);
+  }
+
+  .committee-card:hover .card-image { transform: scale(1.05); }
+
+  .card-description {
+    font-size: var(--text-sm);
+    color: var(--color-text-faint);
+    margin: 0;
+    line-height: var(--leading-relaxed);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    flex: 1;
+  }
+
+  .card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: var(--font-semibold);
+    color: var(--color-keystone-light);
+    text-decoration: none;
+    margin-top: var(--space-2);
+    transition: gap var(--transition-base), color var(--transition-base);
+  }
+
+  .card-link:hover {
+    color: #e01535;
+    gap: var(--space-3);
+  }
+</style>

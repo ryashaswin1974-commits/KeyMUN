@@ -1,0 +1,168 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import CTAButton from '../../components/CTAButton.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const members = await getCollection('secretariat', ({ data }) => data.published);
+  return members.map(member => ({
+    params: { slug: member.id },
+    props: { member },
+  }));
+}
+
+const { member } = Astro.props;
+const { data } = member;
+const { Content } = await render(member);
+const hasBio = member.body && member.body.trim().length > 0;
+
+const tierLabels: Record<string, string> = { executive: 'Executive Board', senior: 'Senior Staff', core: 'Core Team' };
+const initials = data.name.split(' ').map(w => w[0]).slice(0, 2).join('');
+---
+
+<PageLayout title={data.name} description={`${data.position} — ${tierLabels[data.tier] ?? data.tier}`} currentPage="/secretariat">
+  <div class="page-wrapper">
+    <section class="page-hero">
+      <div class="container hero-inner">
+        <a href="/secretariat" class="back-link">← All Secretariat</a>
+
+        <div class="profile-top">
+          <div class="profile-avatar">
+            {data.photo
+              ? <img src={data.photo} alt={data.name} class="profile-photo" />
+              : <span class="profile-initials">{initials}</span>}
+          </div>
+          <div>
+            <span class="tier-badge">{tierLabels[data.tier] ?? data.tier}</span>
+            <h1 class="page-title">{data.name}</h1>
+            <p class="page-position">{data.position}</p>
+            {data.email && (
+              <a href={`mailto:${data.email}`} class="profile-email">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M1 3l5 3.5L11 3M1 3h10v7H1V3z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                {data.email}
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container content-layout">
+        <div class="prose">
+          {hasBio ? <Content /> : <p class="no-bio">No biography has been added yet.</p>}
+        </div>
+
+        <aside class="sidebar">
+          <CTAButton text="← Back to Secretariat" href="/secretariat" variant="secondary" />
+        </aside>
+      </div>
+    </section>
+  </div>
+</PageLayout>
+
+<style>
+  .page-wrapper { padding-top: 80px; }
+
+  .page-hero {
+    padding: var(--space-16) 0 var(--space-10);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .back-link {
+    display: inline-block;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    text-decoration: none;
+    margin-bottom: var(--space-6);
+    transition: color var(--transition-base);
+  }
+  .back-link:hover { color: var(--color-primary); }
+
+  .profile-top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    flex-wrap: wrap;
+  }
+
+  .profile-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(154,9,38,0.25), rgba(201,168,76,0.2));
+    border: 2px solid var(--color-border-strong);
+    flex-shrink: 0;
+  }
+  .profile-photo { width: 100%; height: 100%; object-fit: cover; }
+  .profile-initials {
+    font-size: var(--text-2xl);
+    font-weight: var(--font-bold);
+    color: var(--color-text);
+    text-transform: uppercase;
+  }
+
+  .tier-badge {
+    display: inline-block;
+    font-size: var(--text-xs);
+    font-weight: var(--font-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-gold);
+    margin-bottom: var(--space-2);
+  }
+
+  .page-title {
+    font-size: var(--text-3xl);
+    font-weight: var(--font-extrabold);
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+    margin: 0 0 var(--space-1);
+  }
+
+  .page-position {
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+    margin: 0 0 var(--space-2);
+  }
+
+  .profile-email {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-primary);
+    text-decoration: none;
+    transition: color var(--transition-base);
+  }
+  .profile-email:hover { color: var(--color-primary-hover); text-decoration: underline; }
+
+  .section { padding: var(--space-12) 0 var(--space-24); }
+
+  .content-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-10);
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .content-layout { grid-template-columns: 1fr 240px; }
+  }
+
+  .prose { color: var(--color-text-muted); line-height: var(--leading-relaxed); }
+  .prose h2, .prose h3, .prose h4 { color: var(--color-text); margin-top: var(--space-8); }
+  .prose p { margin-bottom: var(--space-4); }
+  .prose ul, .prose ol { padding-left: var(--space-6); margin-bottom: var(--space-4); }
+  .prose li { margin-bottom: var(--space-2); }
+
+  .no-bio { color: var(--color-text-faint); font-style: italic; }
+
+  .sidebar { display: flex; flex-direction: column; gap: var(--space-5); }
+</style>

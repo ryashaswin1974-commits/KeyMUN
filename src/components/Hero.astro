@@ -1,0 +1,650 @@
+---
+import BackgroundAnimation from './BackgroundAnimation.astro';
+import siteConfig from '../data/site.json';
+
+interface Props {
+  subtitle?: string;
+  ctaText?: string;
+  ctaLink?: string;
+  targetDate?: string;
+}
+
+const { subtitle, ctaText, ctaLink, targetDate = `${siteConfig.eventDates.start}T09:00:00` } = Astro.props;
+
+const eventYear = new Date(siteConfig.eventDates.start).getFullYear();
+const dateRange = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric' })
+  .formatRange(new Date(siteConfig.eventDates.start), new Date(siteConfig.eventDates.end));
+---
+
+<section class="hero anim-scope">
+  <!-- Earth animation -->
+  <BackgroundAnimation />
+
+  <!-- Particle / noise overlay -->
+  <div class="hero-noise"></div>
+
+  <!-- Glowing orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Animated border lines -->
+  <div class="hero-lines">
+    <div class="line line-h line-h1"></div>
+    <div class="line line-h line-h2"></div>
+    <div class="line line-v line-v1"></div>
+    <div class="line line-v line-v2"></div>
+  </div>
+
+  <!-- Cursor-following glow -->
+  <div class="cursor-glow" id="cursor-glow"></div>
+
+  <div class="container hero-content">
+    <!-- Eyebrow -->
+    <div class="hero-eyebrow fade-up">
+      <span class="eyebrow-dot"></span>
+      {dateRange}, {eventYear} &nbsp;·&nbsp; Hyderabad
+    </div>
+
+    <!-- Main title -->
+    <h1 class="hero-title fade-up" id="hero-title" style="transition-delay:0.1s">
+      <span class="title-key">Key</span><span class="title-mun gradient-text spotlight-text">MUN</span>
+      <span class="title-year">{eventYear}</span>
+    </h1>
+
+    <!-- Tagline -->
+    {subtitle && (
+      <p class="hero-subtitle fade-up" style="transition-delay:0.2s">{subtitle}</p>
+    )}
+
+    <!-- CTAs -->
+    <div class="hero-actions fade-up" style="transition-delay:0.3s">
+      {ctaText && ctaLink && (
+        <a href={ctaLink} class="btn-primary" target={ctaLink.startsWith('http') ? '_blank' : undefined} rel={ctaLink.startsWith('http') ? 'noopener' : undefined}>
+          <span>{ctaText}</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      )}
+      <a href="/committees" class="btn-outline">Explore Committees</a>
+    </div>
+
+    <!-- Countdown -->
+    <div class="countdown fade-up" id="countdown" data-target={targetDate} style="transition-delay:0.4s">
+      <div class="countdown-unit">
+        <span class="count-num" id="cd-days">00</span>
+        <span class="count-label">Days</span>
+      </div>
+      <div class="countdown-sep">:</div>
+      <div class="countdown-unit">
+        <span class="count-num" id="cd-hours">00</span>
+        <span class="count-label">Hours</span>
+      </div>
+      <div class="countdown-sep">:</div>
+      <div class="countdown-unit">
+        <span class="count-num" id="cd-minutes">00</span>
+        <span class="count-label">Minutes</span>
+      </div>
+      <div class="countdown-sep">:</div>
+      <div class="countdown-unit">
+        <span class="count-num" id="cd-seconds">00</span>
+        <span class="count-label">Seconds</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats bar -->
+  <div class="hero-stats">
+    <div class="container stats-inner">
+      <div class="stat">
+        <span class="stat-num">3</span>
+        <span class="stat-label">Days of Debate</span>
+      </div>
+      <div class="stat-div"></div>
+      <div class="stat">
+        <span class="stat-num">3+</span>
+        <span class="stat-label">Committees</span>
+      </div>
+      <div class="stat-div"></div>
+      <div class="stat">
+        <span class="stat-num">100+</span>
+        <span class="stat-label">Expected Delegates</span>
+      </div>
+      <div class="stat-div"></div>
+      <div class="stat">
+        <span class="stat-num">1st</span>
+        <span class="stat-label">Edition</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ─ Hero shell ─ */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--color-bg);
+    padding-top: 80px;
+  }
+
+  /* Noise texture for depth */
+  .hero-noise {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  /* Glow orbs */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+  }
+
+  .orb-1 {
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(154,9,38,0.45) 0%, transparent 65%);
+    top: -200px; right: -200px;
+    animation: orb-drift 12s ease-in-out infinite alternate;
+  }
+
+  .orb-2 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(201,168,76,0.2) 0%, transparent 65%);
+    bottom: 0; left: -150px;
+    animation: orb-drift 16s ease-in-out infinite alternate-reverse;
+  }
+
+  .orb-3 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(154,9,38,0.2) 0%, transparent 65%);
+    top: 50%; left: 40%;
+    animation: orb-drift 10s ease-in-out infinite alternate;
+  }
+
+  @keyframes orb-drift {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(30px, 20px) scale(1.08); }
+  }
+
+  /* Cursor-following glow */
+  .cursor-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 480px;
+    height: 480px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.16) 0%, rgba(154,9,38,0.14) 40%, transparent 70%);
+    filter: blur(20px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transform: translate(calc(var(--gx, 50vw) - 50%), calc(var(--gy, 50vh) - 50%));
+    transition: opacity 0.4s ease, transform 0.12s linear;
+    will-change: transform;
+  }
+
+  .hero:hover .cursor-glow { opacity: 1; }
+
+  /* Subtle grid lines */
+  .hero-lines { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+  .line { position: absolute; background: rgba(154,9,38,0.1); }
+  .line-h { width: 100%; height: 1px; }
+  .line-v { width: 1px; height: 100%; }
+  .line-h1 { top: 30%; }
+  .line-h2 { top: 70%; }
+  .line-v1 { left: 20%; }
+  .line-v2 { left: 80%; }
+
+  /* Content */
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding-top: var(--space-16);
+    padding-bottom: var(--space-16);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-8);
+    flex: 1;
+    justify-content: center;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  /* On wide screens, keep the text in a left-hand column so the globe
+     animation on the right has clear space instead of sitting behind it.
+     Matches BackgroundAnimation.astro's own breakpoint so both switch together. */
+  @media (min-width: 1024px) {
+    .hero-content {
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .hero-actions { justify-content: flex-start; }
+    .hero-subtitle { max-width: 42ch; }
+  }
+
+  /* Eyebrow */
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: var(--font-semibold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: var(--radius-full);
+    padding: var(--space-2) var(--space-5);
+  }
+
+  .eyebrow-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--color-gold);
+    box-shadow: 0 0 8px var(--color-gold);
+    animation: blink 2s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* Title */
+  .hero-title {
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    font-weight: var(--font-extrabold);
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 0.05em;
+    position: relative;
+    transform: perspective(700px) rotateX(0deg) rotateY(0deg);
+    transition: transform 0.4s ease-out;
+    transform-style: preserve-3d;
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+
+  /* Spotlight highlight that tracks the cursor across the gradient text */
+  .gradient-text.spotlight-text {
+    background:
+      radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 32%),
+      linear-gradient(120deg, var(--color-keystone-light) 0%, var(--color-gold) 45%, var(--color-keystone-light) 90%);
+    background-blend-mode: overlay;
+    background-size: auto, 250% auto;
+    animation: none;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  .title-key { 
+    color: #fff; 
+    position: relative;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+  }
+
+  .title-mun {
+    flex-shrink: 0;
+  }
+
+  .title-key:hover {
+    text-shadow: 0 0 30px rgba(255,255,255,0.5), 0 0 60px rgba(255,255,255,0.3);
+    transform: scale(1.02);
+  }
+
+  .title-year {
+    font-size: 0.35em;
+    font-weight: var(--font-light);
+    color: rgba(255,255,255,0.4);
+    letter-spacing: -0.02em;
+    margin-left: 0.2em;
+    align-self: flex-end;
+    margin-bottom: 0.15em;
+    transition: all 0.3s ease;
+  }
+
+  .title-year:hover {
+    color: var(--color-keystone-light);
+    text-shadow: 0 0 20px var(--color-keystone-glow);
+  }
+
+  /* Subtitle */
+  .hero-subtitle {
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+    max-width: 48ch;
+    line-height: var(--leading-relaxed);
+    margin: 0;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+
+  .hero-subtitle:hover {
+    color: rgba(255,255,255,0.9);
+    text-shadow: 0 0 20px rgba(255,255,255,0.2);
+  }
+
+  /* Buttons */
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    justify-content: center;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0.8rem 2rem;
+    background: var(--color-keystone);
+    color: #fff;
+    font-weight: var(--font-semibold);
+    font-size: var(--text-base);
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    border: 1px solid var(--color-keystone);
+    transition: all var(--transition-base);
+    box-shadow: 0 4px 24px var(--color-keystone-glow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity var(--transition-base);
+  }
+
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+  }
+
+  .btn-primary:hover {
+    background: var(--color-keystone-light);
+    border-color: var(--color-keystone-light);
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 12px 40px var(--color-keystone-glow), 0 0 30px rgba(154,9,38,0.4);
+  }
+
+  .btn-primary:hover::before { opacity: 1; }
+  .btn-primary:hover::after { transform: translateX(100%); }
+
+  .btn-primary svg {
+    transition: transform var(--transition-base);
+  }
+
+  .btn-primary:hover svg { transform: translateX(6px); }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.8rem 2rem;
+    background: transparent;
+    color: rgba(255,255,255,0.8);
+    font-weight: var(--font-semibold);
+    font-size: var(--text-base);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    transition: all var(--transition-base);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-outline::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+  }
+
+  .btn-outline:hover {
+    border-color: var(--color-keystone-light);
+    color: #fff;
+    transform: translateY(-3px) scale(1.02);
+    background: rgba(154,9,38,0.15);
+    box-shadow: 0 8px 24px rgba(154,9,38,0.2);
+  }
+
+  .btn-outline:hover::before { transform: translateX(100%); }
+
+  /* Countdown */
+  .countdown {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    background: rgba(154,9,38,0.08);
+    border: 1px solid rgba(154,9,38,0.2);
+    border-radius: var(--radius-2xl);
+    padding: var(--space-5) var(--space-8);
+  }
+
+  .countdown-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 64px;
+  }
+
+  .count-num {
+    font-size: var(--text-4xl);
+    font-weight: var(--font-extrabold);
+    letter-spacing: -0.04em;
+    color: #fff;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+
+  .count-num:hover {
+    color: var(--color-keystone-light);
+    text-shadow: 0 0 25px var(--color-keystone-glow);
+    transform: scale(1.1);
+  }
+
+  .count-label {
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-text-faint);
+    font-weight: var(--font-medium);
+  }
+
+  .countdown-sep {
+    font-size: var(--text-2xl);
+    font-weight: var(--font-light);
+    color: var(--color-keystone);
+    margin-bottom: 1.5rem;
+    opacity: 0.7;
+  }
+
+  /* Stats bar */
+  .hero-stats {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--color-border);
+    background: rgba(154,9,38,0.04);
+  }
+
+  .stats-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: var(--space-5) 0;
+    gap: 0;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: var(--space-4) var(--space-10);
+    text-align: center;
+    cursor: default;
+    transition: transform var(--transition-base);
+  }
+
+  .stat:hover { transform: translateY(-5px); }
+  .stat:hover .stat-num { 
+    color: var(--color-keystone-light);
+    text-shadow: 0 0 30px var(--color-keystone-glow);
+    transform: scale(1.1);
+  }
+  .stat:hover .stat-label { color: rgba(255,255,255,0.8); }
+
+  .stat-num {
+    font-size: var(--text-3xl);
+    font-weight: var(--font-extrabold);
+    letter-spacing: -0.03em;
+    color: #fff;
+    line-height: 1;
+    transition: color var(--transition-base);
+  }
+
+  .stat-label {
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-faint);
+    font-weight: var(--font-medium);
+  }
+
+  .stat-div {
+    width: 1px;
+    height: 36px;
+    background: var(--color-border);
+  }
+
+  /* Mobile */
+  @media (max-width: 639px) {
+    .countdown { padding: var(--space-4) var(--space-5); gap: var(--space-3); }
+    .countdown-unit { min-width: 50px; }
+    .count-num { font-size: var(--text-3xl); }
+    .stat { padding: var(--space-3) var(--space-5); }
+    .stat-div { display: none; }
+    .stats-inner { gap: var(--space-4); flex-wrap: wrap; }
+  }
+
+  /* Between 1024–1279px the globe is at its mid-size (460px) and the container
+     hasn't reached its own max-width yet, so the text column is tightest here. */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .hero-title { font-size: clamp(2.5rem, 6.5vw, 4.75rem); }
+    .hero-subtitle { max-width: 32ch; }
+  }
+
+</style>
+
+<script>
+  // Countdown
+  const el = document.getElementById('countdown');
+  if (el) {
+    const target = new Date(el.dataset.target || '').getTime();
+    const els = {
+      d: document.getElementById('cd-days'),
+      h: document.getElementById('cd-hours'),
+      m: document.getElementById('cd-minutes'),
+      s: document.getElementById('cd-seconds'),
+    };
+
+    function pad(n: number) { return String(n).padStart(2, '0'); }
+
+    function tick() {
+      const diff = Math.max(0, target - Date.now());
+      if (els.d) els.d.textContent = pad(Math.floor(diff / 86400000));
+      if (els.h) els.h.textContent = pad(Math.floor((diff % 86400000) / 3600000));
+      if (els.m) els.m.textContent = pad(Math.floor((diff % 3600000) / 60000));
+      if (els.s) els.s.textContent = pad(Math.floor((diff % 60000) / 1000));
+      if (diff > 0) requestAnimationFrame(tick);
+    }
+    tick();
+  }
+
+  // Fade-up on scroll
+  const observer = new IntersectionObserver(
+    entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
+    { threshold: 0.15 }
+  );
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // Cursor-reactive glow + spotlight title (desktop pointer only, respects reduced motion)
+  const heroSection = document.querySelector<HTMLElement>('.hero');
+  const glow = document.getElementById('cursor-glow');
+  const title = document.getElementById('hero-title');
+  const spotlightSpan = title?.querySelector<HTMLElement>('.spotlight-text');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canHover = window.matchMedia('(pointer: fine)').matches;
+
+  if (heroSection && !reduceMotion && canHover) {
+    let raf: number | null = null;
+
+    heroSection.addEventListener('mousemove', (e: MouseEvent) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        const heroRect = heroSection.getBoundingClientRect();
+        if (glow) {
+          glow.style.setProperty('--gx', `${e.clientX - heroRect.left}px`);
+          glow.style.setProperty('--gy', `${e.clientY - heroRect.top}px`);
+        }
+
+        if (title) {
+          const tRect = title.getBoundingClientRect();
+          const px = (e.clientX - tRect.left) / tRect.width - 0.5;
+          const py = (e.clientY - tRect.top) / tRect.height - 0.5;
+          title.style.transform = `perspective(700px) rotateX(${(py * -6).toFixed(2)}deg) rotateY(${(px * 8).toFixed(2)}deg)`;
+        }
+
+        if (spotlightSpan) {
+          const sRect = spotlightSpan.getBoundingClientRect();
+          const mx = Math.max(0, Math.min(100, ((e.clientX - sRect.left) / sRect.width) * 100));
+          const my = Math.max(0, Math.min(100, ((e.clientY - sRect.top) / sRect.height) * 100));
+          spotlightSpan.style.setProperty('--mx', `${mx}%`);
+          spotlightSpan.style.setProperty('--my', `${my}%`);
+        }
+
+        raf = null;
+      });
+    });
+
+    heroSection.addEventListener('mouseleave', () => {
+      if (title) title.style.transform = 'perspective(700px) rotateX(0deg) rotateY(0deg)';
+    });
+  }
+</script>

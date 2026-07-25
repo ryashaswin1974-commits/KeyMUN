@@ -1,0 +1,349 @@
+---
+import siteConfig from '../data/site.json';
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="/images/logo-crest.jpg" />
+  <!-- Absolute path so Decap finds the config regardless of whether the host
+       serves this page at /admin or /admin/ (relative lookup 404s otherwise). -->
+  <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
+  <title>Content Studio · {siteConfig.siteName}</title>
+  <style is:global>
+    :root {
+      --k-bg: #08090e;
+      --k-red: #c0102f;
+      --k-red-deep: #700618;
+      --k-gold: #c9a84c;
+      --k-text: #f2f3f7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--k-bg);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--k-text);
+    }
+
+    /* ── Branded loading overlay (shown until Decap CMS mounts) ── */
+    #cms-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.75rem;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(192,16,47,0.18) 0%, transparent 55%),
+        radial-gradient(circle at 50% 120%, rgba(201,168,76,0.10) 0%, transparent 60%),
+        var(--k-bg);
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    #cms-loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-crest {
+      width: 84px;
+      height: 84px;
+      border-radius: 18px;
+      object-fit: cover;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 30px rgba(192,16,47,0.25);
+      animation: crest-float 4s ease-in-out infinite;
+    }
+
+    @keyframes crest-float {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+
+    .loader-wordmark {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 0;
+    }
+
+    .loader-wordmark .accent {
+      background: linear-gradient(120deg, var(--k-red) 0%, var(--k-gold) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+
+    .loader-sub {
+      margin: -0.9rem 0 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(242,243,247,0.4);
+    }
+
+    /* Conic spinner — echoes the hero's orbital sheen for a cohesive feel */
+    .loader-spinner {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0%, var(--k-gold) 55%, var(--k-red) 90%, transparent 100%);
+      -webkit-mask: radial-gradient(circle, transparent 55%, #000 57%);
+              mask: radial-gradient(circle, transparent 55%, #000 57%);
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loader-hint {
+      margin: 0;
+      font-size: 0.8rem;
+      color: rgba(242,243,247,0.35);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .loader-crest, .loader-spinner { animation: none; }
+    }
+
+    /* ── Password gate ── */
+    #pw-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      background:
+        radial-gradient(circle at 50% 34%, rgba(192,16,47,0.18) 0%, transparent 55%),
+        radial-gradient(circle at 50% 120%, rgba(201,168,76,0.10) 0%, transparent 60%),
+        var(--k-bg);
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    #pw-gate.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    #pw-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      width: min(320px, 82vw);
+      align-items: stretch;
+    }
+
+    #pw-input {
+      background: #0e1016;
+      color: var(--k-text);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-size: 1rem;
+      text-align: center;
+      letter-spacing: 0.1em;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    #pw-input:focus {
+      border-color: var(--k-red);
+      box-shadow: 0 0 0 3px rgba(192,16,47,0.25);
+    }
+
+    #pw-submit {
+      background: linear-gradient(120deg, var(--k-red) 0%, var(--k-red-deep) 100%);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 0.8rem 1rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(192,16,47,0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    #pw-submit:hover { transform: translateY(-2px); filter: brightness(1.08); }
+
+    #pw-error {
+      min-height: 1.1em;
+      margin: 0.2rem 0 0;
+      font-size: 0.8rem;
+      color: #ff6b6b;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    #pw-error.show { opacity: 1; }
+
+    /* ─────────────────────────────────────────────────────────────
+       Decap CMS theme — recolor the editor to KeyMUN's dark crimson/gold.
+       Targets Decap's stable emotion component suffixes (AuthForm, etc).
+       ───────────────────────────────────────────────────────────── */
+
+    /* Login screen */
+    #nc-root [class*="StyledAuthenticationPage"] {
+      background:
+        radial-gradient(circle at 50% 32%, rgba(192,16,47,0.20) 0%, transparent 55%),
+        radial-gradient(circle at 50% 120%, rgba(201,168,76,0.10) 0%, transparent 60%),
+        var(--k-bg) !important;
+    }
+    #nc-root [class*="AuthForm"] {
+      background: rgba(255,255,255,0.03) !important;
+      border: 1px solid rgba(255,255,255,0.08) !important;
+      border-radius: 16px !important;
+      padding: 2rem !important;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    #nc-root [class*="AuthForm"] p,
+    #nc-root [class*="AuthForm"] h1 { color: var(--k-text) !important; }
+    #nc-root [class*="AuthInput"] {
+      background: #0e1016 !important;
+      color: var(--k-text) !important;
+      border: 1px solid rgba(255,255,255,0.13) !important;
+      border-radius: 8px !important;
+    }
+    #nc-root [class*="AuthInput"]::placeholder { color: rgba(242,243,247,0.35) !important; }
+    #nc-root [class*="AuthInput"]:focus { border-color: var(--k-red) !important; }
+    #nc-root [class*="LoginButton"] {
+      background: linear-gradient(120deg, var(--k-red) 0%, var(--k-red-deep) 100%) !important;
+      color: #fff !important;
+      border: none !important;
+      border-radius: 999px !important;
+      font-weight: 600 !important;
+      box-shadow: 0 6px 24px rgba(192,16,47,0.35) !important;
+    }
+
+    /* Editor chrome (after sign-in) */
+    #nc-root [class*="AppHeader"] {
+      background: #0e1016 !important;
+      border-bottom: 1px solid rgba(255,255,255,0.07) !important;
+    }
+    #nc-root [class*="AppMainContainer"],
+    #nc-root [class*="EditorContainer"],
+    #nc-root [class*="EditorToolbar"] { background: var(--k-bg) !important; }
+    #nc-root [class*="SidebarHeading"] { color: var(--k-gold) !important; }
+    #nc-root [class*="Card"] {
+      background: #12141c !important;
+      border: 1px solid rgba(255,255,255,0.07) !important;
+      color: var(--k-text) !important;
+    }
+    /* Primary action buttons throughout the editor */
+    #nc-root button[class*="-primary"],
+    #nc-root [class*="ToolbarButton"][class*="primary"] {
+      background: var(--k-red) !important;
+      color: #fff !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Password gate — the only barrier; no email/identity login -->
+  <div id="pw-gate">
+    <img src="/images/logo-crest.jpg" alt="KeyMUN" class="loader-crest" width="84" height="84" />
+    <div style="text-align:center; display:flex; flex-direction:column; gap:0.9rem; align-items:center;">
+      <p class="loader-wordmark">Key<span class="accent">MUN</span></p>
+      <p class="loader-sub">Content Studio</p>
+    </div>
+    <form id="pw-form" autocomplete="off">
+      <input id="pw-input" type="password" placeholder="Enter password" aria-label="Admin password" autofocus />
+      <button id="pw-submit" type="submit">Unlock Editor</button>
+      <p id="pw-error" role="alert"></p>
+    </form>
+  </div>
+
+  <!-- Branded loader shown while the editor boots (revealed after unlock) -->
+  <div id="cms-loader" class="hidden">
+    <img src="/images/logo-crest.jpg" alt="KeyMUN" class="loader-crest" width="84" height="84" />
+    <div style="text-align:center; display:flex; flex-direction:column; gap:0.9rem; align-items:center;">
+      <p class="loader-wordmark">Key<span class="accent">MUN</span></p>
+      <p class="loader-sub">Content Studio</p>
+    </div>
+    <div class="loader-spinner" role="status" aria-label="Loading editor"></div>
+    <p class="loader-hint">Preparing your editor…</p>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var PASSWORD = 'keymun2026';
+      var gate = document.getElementById('pw-gate');
+      var form = document.getElementById('pw-form');
+      var input = document.getElementById('pw-input');
+      var error = document.getElementById('pw-error');
+      var loader = document.getElementById('cms-loader');
+
+      function dismissLoader() {
+        loader.classList.add('hidden');
+        setTimeout(function () { loader.remove(); }, 600);
+      }
+
+      function launchCMS() {
+        // Reveal the boot loader, then load Decap CMS.
+        gate.classList.add('hidden');
+        setTimeout(function () { if (gate) gate.remove(); }, 550);
+        loader.classList.remove('hidden');
+
+        var script = document.createElement('script');
+        script.src = 'https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js';
+        document.body.appendChild(script);
+
+        // When running the local CMS proxy (npm run cms), Decap shows a single
+        // credential-free "Login" button. Auto-click it so the password is the
+        // only thing the user ever enters. (If a git-gateway email form is present
+        // we leave it alone rather than submit empty credentials.)
+        function tryAutoLogin(root) {
+          var hasEmail = root.querySelector('input[type="text"], input[type="email"]');
+          if (hasEmail) return false;
+          var btns = root.querySelectorAll('button');
+          for (var i = 0; i < btns.length; i++) {
+            if (/login/i.test(btns[i].textContent || '')) { btns[i].click(); return true; }
+          }
+          return false;
+        }
+
+        // Fade the loader once Decap has mounted its editor UI into #nc-root.
+        var done = false;
+        function finish() { if (done) return; done = true; observer.disconnect(); setTimeout(dismissLoader, 400); }
+        var observer = new MutationObserver(function () {
+          var root = document.getElementById('nc-root');
+          if (!root || root.childElementCount === 0) return;
+          tryAutoLogin(root);
+          // Consider the editor ready once the collection sidebar/app chrome appears.
+          if (root.querySelector('[class*="Sidebar"], [class*="AppHeader"], [class*="Workflow"]')) finish();
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+        setTimeout(finish, 9000);
+      }
+
+      // Skip the gate for the rest of this browser session once unlocked.
+      if (sessionStorage.getItem('km_admin_ok') === '1') {
+        launchCMS();
+        return;
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (input.value === PASSWORD) {
+          sessionStorage.setItem('km_admin_ok', '1');
+          launchCMS();
+        } else {
+          error.textContent = 'Incorrect password';
+          error.classList.add('show');
+          input.value = '';
+          input.focus();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

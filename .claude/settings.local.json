@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx astro *)",
+      "mcp__claude-in-chrome__navigate",
+      "mcp__claude-in-chrome__tabs_context_mcp",
+      "WebSearch",
+      "WebFetch(domain:developers.lottiefiles.com)",
+      "WebFetch(domain:docs.lottiefiles.com)",
+      "Bash(npm uninstall *)",
+      "Bash(npm install *)",
+      "Bash(cd \"C:\\\\Users\\\\HP\\\\Downloads\" && ls -lt *.png *.jpg *.jpeg *.webp *.svg 2>/dev/null | head -20)",
+      "Bash(rm -f public/animations/outlined-globe.lottie)",
+      "Bash(rmdir public/animations)",
+      "Bash(npm run *)",
+      "Bash(node -e \"const s=require\\('./src/data/site.json'\\); console.log\\(JSON.stringify\\(s.secretaryLetter, null, 2\\)\\)\")",
+      "Bash(node -e ' *)",
+      "Bash(git --version)",
+      "Bash(git config *)"
+    ]
+  }
+}

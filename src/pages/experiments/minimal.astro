@@ -1,0 +1,196 @@
+---
+import ExperimentLayout from '../../layouts/ExperimentLayout.astro';
+import { getCollection } from 'astro:content';
+import siteConfig from '../../data/site.json';
+
+const committees = await getCollection('committees', ({ data }) => data.published);
+const featured = committees.filter(c => c.data.featured).slice(0, 3);
+---
+
+<ExperimentLayout title="Minimal" variant="minimal" variantLabel="Minimal">
+  <section class="mn-hero">
+    <p class="mn-meta">Oct 2–4 · Hyderabad</p>
+    <h1>KeyMUN<br />2024</h1>
+    <p class="mn-tag">Model United Nations Conference</p>
+    <a href={siteConfig.registration.externalUrl} class="mn-link">Register →</a>
+  </section>
+
+  <section class="mn-stats">
+    <div><strong>3</strong><span>days</span></div>
+    <div><strong>{committees.length}</strong><span>committees</span></div>
+    <div><strong>100+</strong><span>delegates</span></div>
+  </section>
+
+  <section class="mn-about">
+    <h2>About</h2>
+    <p>
+      KeyMUN is a premier Model United Nations conference. Student diplomats debate
+      global issues, craft resolutions, and build leadership skills over three intensive days.
+    </p>
+  </section>
+
+  <section class="mn-list">
+    <h2>Committees</h2>
+    <ul>
+      {featured.map(c => (
+        <li>
+          <a href={`/committees/${c.id}`}>
+            <span class="mn-abbr">{c.data.shortName}</span>
+            <span class="mn-name">{c.data.name}</span>
+            <span class="mn-topic">{c.data.topic}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a href="/committees" class="mn-more">All committees →</a>
+  </section>
+</ExperimentLayout>
+
+<style is:global>
+  .experiment--minimal .mn-hero {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 8rem 1.5rem 4rem;
+  }
+
+  .experiment--minimal .mn-meta {
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 0 0 2rem;
+  }
+
+  .experiment--minimal .mn-hero h1 {
+    font-size: clamp(4rem, 15vw, 9rem);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    margin: 0;
+  }
+
+  .experiment--minimal .mn-tag {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    margin: 1.5rem 0 2.5rem;
+  }
+
+  .experiment--minimal .mn-link {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid var(--accent);
+    padding-bottom: 2px;
+  }
+
+  .experiment--minimal .mn-link:hover { opacity: 0.7; }
+
+  .experiment--minimal .mn-stats {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 1.5rem 4rem;
+    display: flex;
+    gap: 3rem;
+    border-top: 1px solid var(--border);
+    padding-top: 2rem;
+  }
+
+  .experiment--minimal .mn-stats div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .experiment--minimal .mn-stats strong {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .experiment--minimal .mn-stats span {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+  }
+
+  .experiment--minimal .mn-about,
+  .experiment--minimal .mn-list {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .experiment--minimal .mn-about h2,
+  .experiment--minimal .mn-list h2 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    margin: 0 0 1.5rem;
+    font-weight: 500;
+  }
+
+  .experiment--minimal .mn-about p {
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: var(--text-muted);
+    margin: 0;
+    max-width: 50ch;
+  }
+
+  .experiment--minimal .mn-list ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .experiment--minimal .mn-list li {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .experiment--minimal .mn-list a {
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+    grid-template-rows: auto auto;
+    gap: 0.25rem 1.5rem;
+    padding: 1.25rem 0;
+    text-decoration: none;
+    color: inherit;
+    transition: opacity 0.2s;
+  }
+
+  .experiment--minimal .mn-list a:hover { opacity: 0.6; }
+
+  .experiment--minimal .mn-abbr {
+    grid-row: 1 / 3;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    align-self: center;
+  }
+
+  .experiment--minimal .mn-name {
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .experiment--minimal .mn-topic {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    grid-column: 2;
+  }
+
+  .experiment--minimal .mn-more {
+    display: inline-block;
+    margin-top: 2rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .experiment--minimal .mn-more:hover { color: var(--text); }
+</style>

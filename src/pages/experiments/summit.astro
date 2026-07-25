@@ -1,0 +1,331 @@
+---
+import ExperimentLayout from '../../layouts/ExperimentLayout.astro';
+import { getCollection } from 'astro:content';
+import siteConfig from '../../data/site.json';
+
+const committees = await getCollection('committees', ({ data }) => data.published);
+const featured = committees.filter(c => c.data.featured).slice(0, 3);
+---
+
+<ExperimentLayout title="Summit" variant="summit" variantLabel="Summit">
+  <section class="sm-hero">
+    <div class="sm-hero-bg"></div>
+    <div class="sm-hero-content">
+      <p class="sm-badge">OCT 2–4 · HYDERABAD</p>
+      <h1>KEY<span>MUN</span></h1>
+      <p class="sm-year">2024</p>
+      <p class="sm-tag">Represent · Reason · Resolve</p>
+      <div class="sm-cta-row">
+        <a href={siteConfig.registration.externalUrl} class="sm-btn">REGISTER NOW</a>
+        <a href="/committees" class="sm-btn sm-btn--outline">COMMITTEES</a>
+      </div>
+    </div>
+    <div class="sm-hero-stats">
+      <div><span class="sm-stat-num">3</span><span class="sm-stat-lbl">DAYS</span></div>
+      <div><span class="sm-stat-num">{committees.length}+</span><span class="sm-stat-lbl">COMMITTEES</span></div>
+      <div><span class="sm-stat-num">100+</span><span class="sm-stat-lbl">DELEGATES</span></div>
+    </div>
+  </section>
+
+  <section class="sm-about">
+    <div class="sm-about-inner">
+      <h2>THE CONFERENCE</h2>
+      <p>
+        Three days. One campus. Hundreds of voices shaping the future.
+        KeyMUN brings student diplomats together for debate that matters.
+      </p>
+    </div>
+  </section>
+
+  <section class="sm-committees">
+    <h2>COMMITTEES</h2>
+    <div class="sm-cards">
+      {featured.map((c, i) => (
+        <a href={`/committees/${c.id}`} class="sm-card" style={`--i:${i}`}>
+          <span class="sm-card-num">0{i + 1}</span>
+          <h3>{c.data.shortName ?? c.data.name}</h3>
+          <p>{c.data.topic}</p>
+          <span class="sm-card-arrow">→</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="sm-cta-band">
+    <h2>READY TO DEBATE?</h2>
+    <a href={siteConfig.registration.externalUrl} class="sm-btn sm-btn--large">JOIN KEYMUN 2024</a>
+  </section>
+</ExperimentLayout>
+
+<style is:global>
+  .experiment--summit .sm-hero {
+    position: relative;
+    min-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    padding: 6rem 1.5rem 0;
+  }
+
+  .experiment--summit .sm-hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(135deg, rgba(255, 61, 87, 0.15) 0%, transparent 50%),
+      linear-gradient(225deg, rgba(124, 58, 237, 0.2) 0%, transparent 50%),
+      var(--bg);
+    clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+  }
+
+  .experiment--summit .sm-hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .experiment--summit .sm-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    padding: 0.5rem 1rem;
+    background: rgba(255, 61, 87, 0.2);
+    border: 1px solid rgba(255, 61, 87, 0.4);
+    margin-bottom: 1.5rem;
+  }
+
+  .experiment--summit .sm-hero h1 {
+    font-family: var(--display);
+    font-size: clamp(5rem, 18vw, 12rem);
+    line-height: 0.85;
+    letter-spacing: 0.02em;
+    margin: 0;
+  }
+
+  .experiment--summit .sm-hero h1 span {
+    color: var(--accent);
+    text-shadow: 0 0 60px rgba(255, 61, 87, 0.5);
+  }
+
+  .experiment--summit .sm-year {
+    font-family: var(--display);
+    font-size: clamp(2rem, 6vw, 4rem);
+    color: var(--text-muted);
+    margin: -0.5rem 0 0;
+    letter-spacing: 0.1em;
+  }
+
+  .experiment--summit .sm-tag {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    margin: 1.5rem 0 2.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  .experiment--summit .sm-cta-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .experiment--summit .sm-btn {
+    display: inline-block;
+    font-family: var(--display);
+    font-size: 1.1rem;
+    letter-spacing: 0.08em;
+    padding: 0.9rem 2rem;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .experiment--summit .sm-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(255, 61, 87, 0.4);
+  }
+
+  .experiment--summit .sm-btn--outline {
+    background: transparent;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .experiment--summit .sm-btn--outline:hover {
+    border-color: #fff;
+    box-shadow: none;
+  }
+
+  .experiment--summit .sm-btn--large {
+    font-size: 1.4rem;
+    padding: 1.1rem 3rem;
+  }
+
+  .experiment--summit .sm-hero-stats {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 4rem auto 0;
+    width: 100%;
+    display: flex;
+    gap: 3rem;
+    padding: 2rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .experiment--summit .sm-hero-stats div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .experiment--summit .sm-stat-num {
+    font-family: var(--display);
+    font-size: 2.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  .experiment--summit .sm-stat-lbl {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+  }
+
+  .experiment--summit .sm-about {
+    background: var(--accent-2);
+    clip-path: polygon(0 5%, 100% 0, 100% 100%, 0 95%);
+    padding: 6rem 1.5rem;
+    margin-top: -2rem;
+  }
+
+  .experiment--summit .sm-about-inner {
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .experiment--summit .sm-about h2 {
+    font-family: var(--display);
+    font-size: 2rem;
+    letter-spacing: 0.1em;
+    margin: 0 0 1rem;
+  }
+
+  .experiment--summit .sm-about p {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    opacity: 0.9;
+    margin: 0;
+  }
+
+  .experiment--summit .sm-committees {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 5rem 1.5rem;
+  }
+
+  .experiment--summit .sm-committees h2 {
+    font-family: var(--display);
+    font-size: 2.5rem;
+    letter-spacing: 0.08em;
+    margin: 0 0 2rem;
+  }
+
+  .experiment--summit .sm-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+
+  .experiment--summit .sm-card {
+    position: relative;
+    display: block;
+    padding: 2rem;
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    text-decoration: none;
+    color: inherit;
+    overflow: hidden;
+    transition: transform 0.25s, border-color 0.25s;
+  }
+
+  .experiment--summit .sm-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.3s;
+  }
+
+  .experiment--summit .sm-card:hover {
+    transform: translateX(8px);
+    border-color: rgba(255, 61, 87, 0.3);
+  }
+
+  .experiment--summit .sm-card:hover::before { transform: scaleY(1); }
+
+  .experiment--summit .sm-card-num {
+    font-family: var(--display);
+    font-size: 3rem;
+    opacity: 0.15;
+    position: absolute;
+    top: 0.5rem;
+    right: 1rem;
+  }
+
+  .experiment--summit .sm-card-level {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .experiment--summit .sm-card h3 {
+    font-family: var(--display);
+    font-size: 1.75rem;
+    letter-spacing: 0.05em;
+    margin: 0.5rem 0;
+  }
+
+  .experiment--summit .sm-card p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .experiment--summit .sm-card-arrow {
+    display: block;
+    margin-top: 1.5rem;
+    font-size: 1.5rem;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all 0.25s;
+  }
+
+  .experiment--summit .sm-card:hover .sm-card-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .experiment--summit .sm-cta-band {
+    text-align: center;
+    padding: 5rem 1.5rem 6rem;
+    background: linear-gradient(180deg, transparent, rgba(255, 61, 87, 0.08));
+  }
+
+  .experiment--summit .sm-cta-band h2 {
+    font-family: var(--display);
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    letter-spacing: 0.06em;
+    margin: 0 0 2rem;
+  }
+</style>

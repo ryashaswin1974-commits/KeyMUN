@@ -1,0 +1,122 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import siteConfig from '../data/site.json';
+
+interface Props {
+  title: string;
+  variant: 'editorial' | 'minimal' | 'summit';
+  variantLabel: string;
+  description?: string;
+}
+
+const { title, variant, variantLabel, description } = Astro.props;
+
+const variants = [
+  { id: 'editorial', label: 'Editorial', href: '/experiments/editorial', desc: 'Light, diplomatic stationery' },
+  { id: 'minimal', label: 'Minimal', href: '/experiments/minimal', desc: 'Stripped-back monochrome' },
+  { id: 'summit', label: 'Summit', href: '/experiments/summit', desc: 'Bold, energetic conference' },
+];
+---
+
+<BaseLayout title={`${title} — Experiment`} description={description ?? `KeyMUN design experiment: ${variantLabel}`} noindex={true}>
+  <link rel="stylesheet" href={`/styles/experiments/${variant}.css`} />
+
+  <div class={`experiment experiment--${variant}`}>
+    <header class="exp-header">
+      <div class="exp-header-inner">
+        <a href="/experiments" class="exp-back">← All experiments</a>
+        <nav class="exp-switcher" aria-label="Design variants">
+          {variants.map(v => (
+            <a
+              href={v.href}
+              class:list={['exp-pill', { active: v.id === variant }]}
+              aria-current={v.id === variant ? 'page' : undefined}
+            >
+              {v.label}
+            </a>
+          ))}
+        </nav>
+        <a href="/" class="exp-live">Current site →</a>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="exp-footer">
+      <p>Design experiment · not production · <a href="/">{siteConfig.siteName}</a></p>
+    </footer>
+  </div>
+</BaseLayout>
+
+<style>
+  .exp-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0.75rem 1.25rem;
+  }
+
+  .exp-header-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .exp-back,
+  .exp-live {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .exp-back:hover,
+  .exp-live:hover { color: #fff; }
+
+  .exp-switcher {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .exp-pill {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    text-decoration: none;
+    color: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    transition: all 0.2s ease;
+  }
+
+  .exp-pill:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  .exp-pill.active {
+    background: #9A0926;
+    border-color: #9A0926;
+    color: #fff;
+  }
+
+  .exp-footer {
+    text-align: center;
+    padding: 2rem 1.25rem;
+    font-size: 0.8rem;
+    opacity: 0.5;
+  }
+
+  .exp-footer a { color: inherit; }
+</style>

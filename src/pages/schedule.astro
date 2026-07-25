@@ -1,0 +1,116 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import ScheduleTimeline from '../components/ScheduleTimeline.astro';
+import { getCollection, render } from 'astro:content';
+import siteConfig from '../data/site.json';
+
+const eventYear = new Date(siteConfig.eventDates.start).getFullYear();
+const dateRange = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric' })
+  .formatRange(new Date(siteConfig.eventDates.start), new Date(siteConfig.eventDates.end));
+
+const all = await getCollection('schedule', ({ data }) => data.published);
+const sorted = all.sort((a, b) => {
+  const d = a.data.date.getTime() - b.data.date.getTime();
+  return d !== 0 ? d : a.data.startTime.localeCompare(b.data.startTime);
+});
+const events = await Promise.all(sorted.map(async e => {
+  const hasDetails = e.body && e.body.trim().length > 0;
+  const Details = hasDetails ? (await render(e)).Content : undefined;
+  return {
+    title: e.data.title,
+    date: e.data.date,
+    startTime: e.data.startTime,
+    endTime: e.data.endTime,
+    location: e.data.location,
+    eventType: e.data.eventType,
+    description: e.data.description,
+    Details,
+  };
+}));
+---
+
+<PageLayout title="Schedule" description={`Full ${siteConfig.siteName} conference schedule.`} currentPage="/schedule">
+  <div class="page-wrapper">
+    <section class="page-hero">
+      <div class="container">
+        <p class="eyebrow">{dateRange}, {eventYear}</p>
+        <h1 class="page-title">Conference Schedule</h1>
+        <p class="page-subtitle">Three days of diplomacy, debate, and discovery.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="legend">
+          <span class="leg leg--session">Session</span>
+          <span class="leg leg--ceremony">Ceremony</span>
+          <span class="leg leg--social">Social</span>
+          <span class="leg leg--break">Break</span>
+        </div>
+
+        {events.length === 0 ? (
+          <p class="empty">The schedule will be published soon.</p>
+        ) : (
+          <ScheduleTimeline events={events} groupByDate={true} />
+        )}
+      </div>
+    </section>
+  </div>
+</PageLayout>
+
+<style>
+  .page-wrapper { padding-top: 80px; }
+
+  .page-hero {
+    padding: var(--space-20) 0 var(--space-12);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .eyebrow {
+    font-size: var(--text-xs);
+    font-weight: var(--font-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+    margin: 0 0 var(--space-3);
+  }
+
+  .page-title {
+    font-size: var(--text-4xl);
+    font-weight: var(--font-extrabold);
+    letter-spacing: -0.03em;
+    color: var(--color-text);
+    margin: 0 0 var(--space-4);
+  }
+
+  .page-subtitle { font-size: var(--text-lg); color: var(--color-text-muted); margin: 0; }
+
+  .section { padding: var(--space-12) 0 var(--space-24); }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-bottom: var(--space-10);
+  }
+
+  .leg {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-xs);
+    font-weight: var(--font-semibold);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-full);
+    border: 1px solid;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .leg--session  { background:rgba(154,9,38,0.1); color:var(--color-primary); border-color:rgba(154,9,38,0.25); }
+  .leg--ceremony { background:rgba(212,175,55,0.1); color:var(--color-gold); border-color:rgba(212,175,55,0.25); }
+  .leg--social   { background:rgba(212,175,55,0.1); color:var(--color-gold); border-color:rgba(212,175,55,0.25); }
+  .leg--break    { background:rgba(255,255,255,0.04); color:var(--color-text-muted); border-color:var(--color-border-strong); }
+
+  .empty { text-align:center; color:var(--color-text-muted); padding:var(--space-20) 0; }
+</style>

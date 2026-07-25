@@ -1,0 +1,260 @@
+---
+interface Props {
+  name: string;
+  address: string;
+  mapsUrl: string;
+  embedUrl?: string;
+  dates?: string;
+}
+
+const { name, address, mapsUrl, embedUrl, dates } = Astro.props;
+
+// Build a clean embed URL — use OpenStreetMap as fallback (no API key needed)
+// If embedUrl is a real Google Maps embed URL it will work directly
+const safeEmbedUrl = embedUrl || `https://www.openstreetmap.org/export/embed.html?bbox=78.3%2C17.3%2C78.5%2C17.5&layer=mapnik&marker=17.4%2C78.4`;
+---
+
+<section class="location-section fade-up">
+  <div class="container">
+    <div class="loc-header">
+      <p class="eyebrow">Find Us Here</p>
+      <h2 class="loc-title">Visit Our <span class="gradient-text">Campus</span></h2>
+      <p class="loc-subtitle">Join us in Hyderabad for three days of diplomacy and debate.</p>
+    </div>
+
+    <!-- Map + info layout -->
+    <div class="loc-layout">
+      <!-- Map iframe — click opens Google Maps -->
+      <a
+        href={mapsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="map-wrapper"
+        aria-label={`Open ${name} in Google Maps`}
+      >
+        <iframe
+          src={safeEmbedUrl}
+          class="map-iframe"
+          width="100%"
+          height="100%"
+          style="border:0;"
+          allowfullscreen
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title={`Map showing ${name}`}
+        ></iframe>
+        <!-- Overlay so the whole card is clickable -->
+        <div class="map-click-overlay">
+          <span class="map-open-btn">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M6 2H2v12h12v-4M9 2h5v5M14 2L8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Open in Google Maps
+          </span>
+        </div>
+      </a>
+
+      <!-- Info card -->
+      <div class="loc-info glass">
+        <div class="loc-info-row">
+          <span class="loc-icon">📍</span>
+          <div>
+            <p class="loc-label">Address</p>
+            <p class="loc-value">{address}</p>
+          </div>
+        </div>
+
+        {dates && (
+          <div class="loc-info-row">
+            <span class="loc-icon">📅</span>
+            <div>
+              <p class="loc-label">Conference Dates</p>
+              <p class="loc-value">{dates}</p>
+            </div>
+          </div>
+        )}
+
+        <div class="loc-info-row">
+          <span class="loc-icon">🏛️</span>
+          <div>
+            <p class="loc-label">Venue</p>
+            <p class="loc-value">{name}</p>
+          </div>
+        </div>
+
+        <a href={mapsUrl} target="_blank" rel="noopener noreferrer" class="maps-cta">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M6 2H2v12h12v-4M9 2h5v5M14 2L8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Open in Google Maps
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .location-section {
+    padding: var(--space-24) 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .loc-header {
+    text-align: center;
+    margin-bottom: var(--space-12);
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: var(--text-xs);
+    font-weight: var(--font-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-keystone-light);
+    margin: 0 0 var(--space-3);
+  }
+
+  .loc-title {
+    font-size: var(--text-4xl);
+    font-weight: var(--font-extrabold);
+    letter-spacing: -0.03em;
+    color: var(--color-text);
+    margin: 0 0 var(--space-4);
+  }
+
+  .loc-subtitle {
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+    margin: 0;
+    max-width: 45ch;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Layout */
+  .loc-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+    align-items: stretch;
+  }
+
+  @media (min-width: 1024px) {
+    .loc-layout { grid-template-columns: 1fr 340px; }
+  }
+
+  /* Map */
+  .map-wrapper {
+    position: relative;
+    border-radius: var(--radius-2xl);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    min-height: 400px;
+    display: block;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .map-iframe {
+    width: 100%;
+    height: 100%;
+    min-height: 400px;
+    display: block;
+    filter: grayscale(30%) invert(90%) hue-rotate(180deg); /* Dark map tint */
+    transition: filter var(--transition-base);
+    pointer-events: none; /* Let the overlay handle clicks */
+  }
+
+  .map-wrapper:hover .map-iframe {
+    filter: grayscale(10%) invert(88%) hue-rotate(180deg);
+  }
+
+  .map-click-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: var(--space-4);
+    background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity var(--transition-base);
+  }
+
+  .map-wrapper:hover .map-click-overlay { opacity: 1; }
+
+  .map-open-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    background: var(--color-keystone);
+    color: #fff;
+    font-size: var(--text-sm);
+    font-weight: var(--font-semibold);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-full);
+    box-shadow: 0 4px 16px var(--color-keystone-glow);
+  }
+
+  /* Info card */
+  .loc-info {
+    border-radius: var(--radius-2xl);
+    padding: var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .loc-info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .loc-info-row:last-of-type { border-bottom: none; padding-bottom: 0; }
+
+  .loc-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
+
+  .loc-label {
+    font-size: var(--text-xs);
+    font-weight: var(--font-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-faint);
+    margin: 0 0 var(--space-1);
+  }
+
+  .loc-value {
+    font-size: var(--text-base);
+    font-weight: var(--font-medium);
+    color: var(--color-text);
+    margin: 0;
+    line-height: var(--leading-relaxed);
+  }
+
+  /* CTA button */
+  .maps-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    background: var(--color-keystone);
+    color: #fff;
+    font-size: var(--text-sm);
+    font-weight: var(--font-semibold);
+    padding: var(--space-3) var(--space-6);
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    transition: all var(--transition-base);
+    box-shadow: 0 4px 20px var(--color-keystone-glow);
+    align-self: flex-start;
+    margin-top: auto;
+  }
+
+  .maps-cta:hover {
+    background: var(--color-keystone-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px var(--color-keystone-glow);
+  }
+</style>

@@ -1,0 +1,230 @@
+---
+interface ScheduleEvent {
+  title: string;
+  date: Date;
+  startTime: string;
+  endTime: string;
+  location?: string;
+  eventType: 'session' | 'social' | 'ceremony' | 'break';
+  description?: string;
+  Details?: any;
+}
+
+interface Props {
+  events: ScheduleEvent[];
+  groupByDate?: boolean;
+}
+
+const { events, groupByDate = false } = Astro.props;
+
+function formatDateHeading(date: Date): string {
+  return new Intl.DateTimeFormat('en-US', {
+    weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC',
+  }).format(date);
+}
+
+function dateKey(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+let groups: { heading: string; events: ScheduleEvent[] }[] = [];
+
+if (groupByDate) {
+  const map = new Map<string, { heading: string; events: ScheduleEvent[] }>();
+  for (const ev of events) {
+    const key = dateKey(ev.date);
+    if (!map.has(key)) map.set(key, { heading: formatDateHeading(ev.date), events: [] });
+    map.get(key)!.events.push(ev);
+  }
+  groups = Array.from(map.values());
+} else {
+  groups = [{ heading: '', events }];
+}
+
+const typeConfig: Record<string, { color: string; bg: string; label: string }> = {
+  session:  { color: 'var(--color-primary)',  bg: 'rgba(154,9,38,0.15)',   label: 'Session' },
+  ceremony: { color: 'var(--color-gold)',     bg: 'rgba(212,175,55,0.15)',   label: 'Ceremony' },
+  social:   { color: 'var(--color-gold)',     bg: 'rgba(212,175,55,0.15)',    label: 'Social' },
+  break:    { color: 'rgba(255,255,255,0.3)', bg: 'rgba(255,255,255,0.04)', label: 'Break' },
+};
+---
+
+<div class="timeline">
+  {groups.map(({ heading, events: dayEvents }) => (
+    <div class="day-group">
+      {heading && (
+        <div class="day-header">
+          <span class="day-label">{heading}</span>
+          <div class="day-line"></div>
+        </div>
+      )}
+
+      <div class="day-events">
+        {dayEvents.map(ev => {
+          const tc = typeConfig[ev.eventType] || typeConfig.session;
+          const Details = ev.Details;
+          return (
+            <div class="event-row glass" style={`border-left-color: ${tc.color}`}>
+              <div class="event-time">
+                <span class="time-from">{ev.startTime}</span>
+                <span class="time-dash">–</span>
+                <span class="time-to">{ev.endTime}</span>
+              </div>
+
+              <div class="event-body">
+                <div class="event-top">
+                  <h3 class="event-title">{ev.title}</h3>
+                  <span class="event-type-badge" style={`background:${tc.bg}; color:${tc.color}`}>
+                    {tc.label}
+                  </span>
+                </div>
+                {ev.location && (
+                  <span class="event-location">📍 {ev.location}</span>
+                )}
+                {ev.description && (
+                  <p class="event-desc">{ev.description}</p>
+                )}
+                {Details && (
+                  <details class="event-details">
+                    <summary class="event-details-toggle">Full details</summary>
+                    <div class="event-details-body">
+                      <Details />
+                    </div>
+                  </details>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .timeline { display: flex; flex-direction: column; gap: var(--space-12); }
+
+  .day-group { display: flex; flex-direction: column; gap: var(--space-4); }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    margin-bottom: var(--space-4);
+  }
+
+  .day-label {
+    font-size: var(--text-xs);
+    font-weight: var(--font-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-text-faint);
+    white-space: nowrap;
+  }
+
+  .day-line {
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
+  }
+
+  .day-events { display: flex; flex-direction: column; gap: var(--space-3); }
+
+  .event-row {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-xl);
+    border-left: 3px solid;
+    transition: border-color var(--transition-base), transform var(--transition-base);
+  }
+
+  .event-row:hover { transform: translateX(4px); }
+
+  .event-time {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding-top: 2px;
+    font-size: var(--text-sm);
+    font-weight: var(--font-semibold);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .time-dash { color: var(--color-text-faint); font-weight: var(--font-normal); line-height: 1; }
+
+  .event-body { display: flex; flex-direction: column; gap: var(--space-2); }
+
+  .event-top {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+  }
+
+  .event-title {
+    font-size: var(--text-base);
+    font-weight: var(--font-semibold);
+    color: var(--color-text);
+    margin: 0;
+    flex: 1;
+  }
+
+  .event-type-badge {
+    font-size: var(--text-xs);
+    font-weight: var(--font-semibold);
+    padding: 2px var(--space-3);
+    border-radius: var(--radius-full);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .event-location {
+    font-size: var(--text-xs);
+    color: var(--color-text-faint);
+  }
+
+  .event-desc {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    margin: 0;
+    line-height: var(--leading-relaxed);
+  }
+
+  .event-details { margin-top: var(--space-1); }
+
+  .event-details-toggle {
+    display: inline-block;
+    font-size: var(--text-xs);
+    font-weight: var(--font-semibold);
+    color: var(--color-keystone-light);
+    cursor: pointer;
+    list-style: none;
+  }
+  .event-details-toggle::-webkit-details-marker { display: none; }
+  .event-details-toggle:hover { text-decoration: underline; }
+  .event-details-toggle::before { content: '+ '; }
+  .event-details[open] .event-details-toggle::before { content: '– '; }
+
+  .event-details-body {
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-border);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    line-height: var(--leading-relaxed);
+  }
+  .event-details-body :global(p) { margin: 0 0 var(--space-2); }
+  .event-details-body :global(p:last-child) { margin-bottom: 0; }
+
+  @media (max-width: 639px) {
+    .event-row { grid-template-columns: 1fr; }
+    .event-time { flex-direction: row; align-items: center; gap: var(--space-1); }
+  }
+</style>
