@@ -1,11 +1,9 @@
 # Admin Panel Setup
 
-The editor lives at `/admin`, behind a password: **`keymun2026`**.
+The editor lives at `/admin` and asks for one thing: a password.
 
-Day to day, that password is all you type. The first time you use a new device
-(or after clearing site data) there is also a one-time Netlify sign-in, because
-saving an edit writes a real commit to GitHub and Netlify only accepts commits
-from a signed-in user. That sign-in is remembered afterwards.
+There is no email field and no "Login with Netlify Identity" button. The email
+is filled in behind the scenes, so all you type is the password.
 
 ---
 
@@ -19,8 +17,8 @@ Do these in order, in your Netlify site dashboard.
 ### 2. Lock registration down
 **Identity → Registration → Invite only**
 
-Leave this on invite-only. It is what stops strangers from signing themselves
-up to edit your site.
+Leave this on invite-only. It is what stops strangers from creating their own
+account and walking straight past the password.
 
 ### 3. Enable Git Gateway
 **Identity → Services → Git Gateway → Enable Git Gateway**
@@ -28,50 +26,71 @@ up to edit your site.
 This is what lets the editor commit changes back to GitHub. Without it, edits
 appear to save and then vanish on the next build.
 
-### 4. Invite yourself
-**Identity → Invite users** → enter your email address.
+### 4. Create the editor account
+**Identity → Invite users** → invite:
 
-Open the invite email and choose a password. Those are your one-time sign-in
-credentials. Invite anyone else who needs to edit the site the same way — each
-person gets their own login, and you can revoke any of them individually.
+```
+keymun@keystoneeducation.in
+```
+
+Open the invite email and set the password to:
+
+```
+keymun2026
+```
+
+That is it. Go to `/admin`, type `keymun2026`, and you are in.
 
 ---
 
-## Changing the gate password
+## Changing the password
 
-`keymun2026` is set near the top of the `<script>` block in
-`src/pages/admin.astro`:
+The password is **not** stored in this project — it lives only in Netlify. To
+change it, reset it for that user under **Identity → Users**, and use the new
+one at `/admin`. No rebuild or redeploy needed.
+
+To use a different account instead, update `ADMIN_EMAIL` near the top of the
+`<script>` block in `src/pages/admin.astro`, then rebuild and redeploy:
 
 ```js
-var PASSWORD = 'keymun2026';
+var ADMIN_EMAIL = 'keymun@keystoneeducation.in';
 ```
 
-Change it, rebuild, and redeploy.
+---
 
-Be aware this password sits in the page source and can be read by anyone who
-views it, so treat it as a convenience lock that keeps `/admin` from being
-casually stumbled into — not as real security. **The Netlify sign-in from step 4
-is what actually protects your content**, which is why step 2 matters: with
-registration left open, anyone could create their own account and the gate
-password would stop meaning anything.
+## How the login is protected
+
+The password is never written into the site's source code — you type it, and
+Netlify checks it. Someone reading the page source only learns the email
+address, which is already published on the contact page.
+
+That makes the password itself the thing protecting your content, so:
+
+- Keep registration **Invite only** (step 2), or the password stops mattering.
+- Consider a stronger password than `keymun2026` if the site handles anything
+  you would not want vandalised. You can change it in Netlify at any time
+  without touching the code.
 
 ---
 
 ## Troubleshooting
 
-**"Login with Netlify Identity" appears after entering the password**
-Normal on a new device — sign in once and it is remembered. If it appears every
-time, your browser is clearing site data between visits.
+**"Error: Failed to load config.yml"**
+`/admin/config.yml` was not reachable. Confirm it exists in `public/admin/` and
+that the deploy published it.
+
+**The password is rejected**
+The account from step 4 does not exist yet, or its password differs. Reset it
+under **Identity → Users**.
+
+**An email field appears next to the password box**
+The page's script did not run — usually a browser extension blocking scripts.
+You can still sign in by entering the email above alongside the password.
 
 **Edits save but disappear after the site rebuilds**
 Git Gateway (step 3) is not enabled, so changes were never committed.
 
-**"Error loading the CMS configuration"**
-`/admin/config.yml` was not reachable. Confirm it exists in `public/admin/` and
-that the deploy published it.
-
-**The editor will not sign in on localhost**
-Expected. Netlify Identity does not exist on `localhost`. To edit locally, run
-the local CMS proxy with `npm run cms` and re-enable `local_backend: true` in
-`public/admin/config.yml` — but remember to comment it out again before
-deploying.
+**Login fails on localhost**
+Expected. Netlify Identity only exists on the deployed site. To edit locally,
+run `npm run cms` and re-enable `local_backend: true` in
+`public/admin/config.yml` — then comment it out again before deploying.

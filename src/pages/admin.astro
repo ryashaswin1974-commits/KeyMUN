@@ -15,10 +15,11 @@ import siteConfig from '../data/site.json';
   <!-- Netlify Identity widget — REQUIRED for the git-gateway login flow to work
        on the deployed site. Without it, clicking "Login with Netlify Identity"
        has nothing to open and the sign-in silently fails. -->
-  <!-- is:inline keeps Astro from bundling this into an ES module import; the
-       widget is a classic global script that must define window.netlifyIdentity
-       before Decap boots. -->
-  <script is:inline src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  <!-- The Netlify Identity widget is deliberately NOT loaded. Without it, Decap's
+       git-gateway backend renders its own in-page email + password form instead
+       of the "Login with Netlify Identity" button, which lets us pre-fill the
+       email and present a single password box. -->
+
   <!-- Inter — same family the main site loads, so the editor matches its typography.
        (Previously the CSS asked for 'Inter' but never loaded it, silently falling
        back to the system font.) -->
@@ -155,75 +156,6 @@ import siteConfig from '../data/site.json';
       .loader-crest, .loader-spinner { animation: none; }
     }
 
-    /* ── Password gate ── */
-    #pw-gate {
-      position: fixed;
-      inset: 0;
-      z-index: 10000;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 1.5rem;
-      background:
-        radial-gradient(circle at 50% 34%, rgba(192,16,47,0.18) 0%, transparent 55%),
-        radial-gradient(circle at 50% 120%, rgba(201,168,76,0.10) 0%, transparent 60%),
-        var(--k-bg);
-      transition: opacity 0.5s ease, visibility 0.5s ease;
-    }
-    #pw-gate.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-
-    #pw-form {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      width: min(320px, 82vw);
-      align-items: stretch;
-    }
-
-    #pw-input {
-      background: #0e1016;
-      color: var(--k-text);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 10px;
-      padding: 0.85rem 1rem;
-      font-size: 1rem;
-      text-align: center;
-      letter-spacing: 0.1em;
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    #pw-input:focus {
-      border-color: var(--k-red);
-      box-shadow: 0 0 0 3px rgba(192,16,47,0.25);
-    }
-
-    #pw-submit {
-      background: linear-gradient(120deg, var(--k-red) 0%, var(--k-red-deep) 100%);
-      color: #fff;
-      border: none;
-      border-radius: 999px;
-      padding: 0.8rem 1rem;
-      font-size: 0.95rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      box-shadow: 0 6px 24px rgba(192,16,47,0.35);
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-    #pw-submit:hover { transform: translateY(-2px); filter: brightness(1.08); }
-
-    #pw-error {
-      min-height: 1.1em;
-      margin: 0.2rem 0 0;
-      font-size: 0.8rem;
-      color: #ff6b6b;
-      text-align: center;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-    #pw-error.show { opacity: 1; }
-
     /* ─────────────────────────────────────────────────────────────
        Decap CMS theme — recolor the editor to KeyMUN's dark crimson/gold.
        Targets Decap's stable emotion component suffixes (AuthForm, etc).
@@ -253,7 +185,27 @@ import siteConfig from '../data/site.json';
       border-radius: 8px !important;
     }
     #nc-root [class*="AuthInput"]::placeholder { color: rgba(242,243,247,0.35) !important; }
-    #nc-root [class*="AuthInput"]:focus { border-color: var(--k-red) !important; }
+    #nc-root [class*="AuthInput"]:focus {
+      border-color: var(--k-red) !important;
+      box-shadow: 0 0 0 3px rgba(192,16,47,0.25) !important;
+    }
+    /* Single password box — centre it the way the old branded gate looked. */
+    #nc-root [class*="AuthInput"][type="password"] {
+      text-align: center;
+      letter-spacing: 0.1em;
+    }
+    /* Label the form, since the hidden email field leaves it without context. */
+    #nc-root [class*="AuthForm"]::before {
+      content: 'Content Studio';
+      display: block;
+      margin-bottom: 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-align: center;
+      color: rgba(242,243,247,0.4);
+    }
     #nc-root [class*="LoginButton"] {
       background: linear-gradient(120deg, var(--k-red) 0%, var(--k-red-deep) 100%) !important;
       color: #fff !important;
@@ -286,22 +238,8 @@ import siteConfig from '../data/site.json';
   </style>
 </head>
 <body>
-  <!-- Password gate — the only barrier; no email/identity login -->
-  <div id="pw-gate">
-    <img src="/images/logo-crest.jpg" alt="KeyMUN" class="loader-crest" width="84" height="84" />
-    <div style="text-align:center; display:flex; flex-direction:column; gap:0.9rem; align-items:center;">
-      <p class="loader-wordmark">Key<span class="accent">MUN</span></p>
-      <p class="loader-sub">Content Studio</p>
-    </div>
-    <form id="pw-form" autocomplete="off">
-      <input id="pw-input" type="password" placeholder="Enter password" aria-label="Admin password" autofocus />
-      <button id="pw-submit" type="submit">Unlock Editor</button>
-      <p id="pw-error" role="alert"></p>
-    </form>
-  </div>
-
-  <!-- Branded loader shown while the editor boots (revealed after unlock) -->
-  <div id="cms-loader" class="hidden">
+  <!-- Branded loader, shown until Decap renders either its login form or the editor -->
+  <div id="cms-loader">
     <img src="/images/logo-crest.jpg" alt="KeyMUN" class="loader-crest" width="84" height="84" />
     <div style="text-align:center; display:flex; flex-direction:column; gap:0.9rem; align-items:center;">
       <p class="loader-wordmark">Key<span class="accent">MUN</span></p>
@@ -313,98 +251,75 @@ import siteConfig from '../data/site.json';
 
   <script is:inline>
     (function () {
-      var PASSWORD = 'keymun2026';
+      // The Netlify Identity account the editor signs in as. Only the address
+      // lives here — never the password, which the user types. This address is
+      // already published on the site's contact page, so it is not a secret.
+      var ADMIN_EMAIL = 'keymun@keystoneeducation.in';
 
-      var gate = document.getElementById('pw-gate');
-      var form = document.getElementById('pw-form');
-      var input = document.getElementById('pw-input');
-      var error = document.getElementById('pw-error');
       var loader = document.getElementById('cms-loader');
 
       function dismissLoader() {
+        if (!loader) return;
         loader.classList.add('hidden');
-        setTimeout(function () { loader.remove(); }, 600);
+        setTimeout(function () { if (loader) loader.remove(); }, 600);
       }
 
-      // Make sure the Identity widget is ready before Decap boots, so an
-      // existing session from a previous visit is picked up and the user goes
-      // straight into the editor without seeing a sign-in screen.
-      function prepareIdentity() {
-        var ni = window.netlifyIdentity;
-        if (!ni) return;
-        try { if (typeof ni.init === 'function') ni.init(); } catch (e) {}
+      // React tracks input state internally, so assigning .value is ignored.
+      // Go through the native setter and fire an input event so React sees it.
+      function setReactValue(el, value) {
+        var setter = Object.getOwnPropertyDescriptor(
+          window.HTMLInputElement.prototype, 'value'
+        ).set;
+        setter.call(el, value);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
       }
 
-      function launchCMS() {
-        // Reveal the boot loader, then load Decap CMS.
-        gate.classList.add('hidden');
-        setTimeout(function () { if (gate) gate.remove(); }, 550);
-        loader.classList.remove('hidden');
+      // Decap's git-gateway form asks for email + password. Fill the email in
+      // and hide it so only the password box remains.
+      var emailFilled = false;
+      function collapseToPasswordOnly(root) {
+        var email = root.querySelector('input[type="email"], input[type="text"]');
+        var password = root.querySelector('input[type="password"]');
+        if (!email || !password) return false;
 
-        prepareIdentity();
-        bootDecap();
-      }
-
-      function bootDecap() {
-        var script = document.createElement('script');
-        script.src = 'https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js';
-        document.body.appendChild(script);
-
-        // When running the local CMS proxy (npm run cms), Decap shows a single
-        // credential-free "Login" button. Auto-click it so the password is the
-        // only thing the user ever enters.
-        //
-        // Deliberately does NOT auto-click the deployed "Login with Netlify
-        // Identity" button: that opens the real sign-in modal, and re-clicking it
-        // on every DOM mutation would reopen the modal each time the user closed
-        // it. Real auth stays user-initiated; only the local passwordless proxy
-        // is auto-advanced, and only once.
-        var autoLoginTried = false;
-        function tryAutoLogin(root) {
-          if (autoLoginTried) return false;
-          var hasEmail = root.querySelector('input[type="text"], input[type="email"]');
-          if (hasEmail) return false;
-          var btns = root.querySelectorAll('button');
-          for (var i = 0; i < btns.length; i++) {
-            var label = btns[i].textContent || '';
-            if (/identity/i.test(label)) { autoLoginTried = true; return false; }
-            if (/login/i.test(label)) { autoLoginTried = true; btns[i].click(); return true; }
-          }
-          return false;
+        if (!emailFilled) {
+          setReactValue(email, ADMIN_EMAIL);
+          emailFilled = true;
         }
-
-        // Fade the loader once Decap has mounted its editor UI into #nc-root.
-        var done = false;
-        function finish() { if (done) return; done = true; observer.disconnect(); setTimeout(dismissLoader, 400); }
-        var observer = new MutationObserver(function () {
-          var root = document.getElementById('nc-root');
-          if (!root || root.childElementCount === 0) return;
-          tryAutoLogin(root);
-          // Consider the editor ready once the collection sidebar/app chrome appears.
-          if (root.querySelector('[class*="Sidebar"], [class*="AppHeader"], [class*="Workflow"]')) finish();
-        });
-        observer.observe(document.body, { childList: true, subtree: true });
-        setTimeout(finish, 9000);
-      }
-
-      // Skip the gate for the rest of this browser session once unlocked.
-      if (sessionStorage.getItem('km_admin_ok') === '1') {
-        launchCMS();
-        return;
-      }
-
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        if (input.value === PASSWORD) {
-          sessionStorage.setItem('km_admin_ok', '1');
-          launchCMS();
-        } else {
-          error.textContent = 'Incorrect password';
-          error.classList.add('show');
-          input.value = '';
-          input.focus();
+        // Re-hide on every pass: React re-renders can restore the field.
+        email.style.display = 'none';
+        if (email.parentElement && email.parentElement !== root) {
+          email.parentElement.style.display = 'none';
         }
+        if (document.activeElement !== password) password.focus();
+        return true;
+      }
+
+      var script = document.createElement('script');
+      script.src = 'https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js';
+      document.body.appendChild(script);
+
+      // Watch for whichever Decap renders first: the login form (hide the email
+      // and reveal the password box) or the editor itself (already signed in).
+      var loaderDismissed = false;
+      var observer = new MutationObserver(function () {
+        var root = document.getElementById('nc-root');
+        if (!root || root.childElementCount === 0) return;
+
+        var onLoginForm = collapseToPasswordOnly(root);
+        var inEditor = root.querySelector('[class*="Sidebar"], [class*="AppHeader"], [class*="Workflow"]');
+
+        if (!loaderDismissed && (onLoginForm || inEditor)) {
+          loaderDismissed = true;
+          setTimeout(dismissLoader, 300);
+        }
+        // Keep observing after login so a re-rendered form stays collapsed.
+        if (inEditor) observer.disconnect();
       });
+      observer.observe(document.body, { childList: true, subtree: true });
+
+      // Safety net: never leave the loader covering the page.
+      setTimeout(dismissLoader, 9000);
     })();
   </script>
 </body>
