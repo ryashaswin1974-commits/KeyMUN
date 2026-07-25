@@ -308,6 +308,13 @@ import siteConfig from '../data/site.json';
     (function () {
       var PASSWORD = 'keymun2026';
 
+      // The account the CMS signs in as. When set, the e-mail box on the
+      // editor's own login screen is filled in and hidden, so a password is the
+      // only thing asked for. Set it to the address of the CMS/Identity account
+      // created for the site. Leave it as '' to show the normal e-mail +
+      // password form instead.
+      var CMS_LOGIN_EMAIL = 'keymun@keystoneeducation.in';
+
       var gate = document.getElementById('pw-gate');
       var form = document.getElementById('pw-form');
       var input = document.getElementById('pw-input');
@@ -354,18 +361,60 @@ import siteConfig from '../data/site.json';
           return false;
         }
 
-        // Fade the loader once Decap has mounted its editor UI into #nc-root.
-        var done = false;
-        function finish() { if (done) return; done = true; observer.disconnect(); setTimeout(dismissLoader, 400); }
+        // React keeps its own copy of an input's value, so assigning .value is
+        // ignored. Go through the native setter and fire an input event instead.
+        function setReactValue(el, value) {
+          var setter = Object.getOwnPropertyDescriptor(
+            window.HTMLInputElement.prototype, 'value'
+          ).set;
+          setter.call(el, value);
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+
+        // Fill in the e-mail on the editor's login form and hide it, leaving a
+        // single password box.
+        var emailFilled = false;
+        function hideEmailField(root) {
+          if (!CMS_LOGIN_EMAIL) return;
+          var email = root.querySelector('input[type="email"], input[type="text"]');
+          if (!email) return;
+          if (!emailFilled) {
+            setReactValue(email, CMS_LOGIN_EMAIL);
+            emailFilled = true;
+          }
+          // Reapplied on every pass, because a React re-render restores it.
+          email.style.display = 'none';
+          if (email.parentElement && email.parentElement !== root) {
+            email.parentElement.style.display = 'none';
+          }
+        }
+
+        // Drop the loader as soon as Decap shows either its login form or the
+        // editor itself — not only the editor, which used to leave the loader
+        // covering the login screen until the timeout fired.
+        var loaderDismissed = false;
+        function dismissOnce() {
+          if (loaderDismissed) return;
+          loaderDismissed = true;
+          setTimeout(dismissLoader, 300);
+        }
+
         var observer = new MutationObserver(function () {
           var root = document.getElementById('nc-root');
           if (!root || root.childElementCount === 0) return;
+
           tryAutoLogin(root);
-          // Consider the editor ready once the collection sidebar/app chrome appears.
-          if (root.querySelector('[class*="Sidebar"], [class*="AppHeader"], [class*="Workflow"]')) finish();
+
+          var onLoginForm = !!root.querySelector('input[type="password"]');
+          if (onLoginForm) hideEmailField(root);
+
+          var inEditor = root.querySelector('[class*="Sidebar"], [class*="AppHeader"], [class*="Workflow"]');
+          if (onLoginForm || inEditor) dismissOnce();
+          // Keep watching while on the login form so re-renders stay collapsed.
+          if (inEditor) observer.disconnect();
         });
         observer.observe(document.body, { childList: true, subtree: true });
-        setTimeout(finish, 9000);
+        setTimeout(dismissOnce, 9000);
       }
 
       // Skip the gate for the rest of this browser session once unlocked.
