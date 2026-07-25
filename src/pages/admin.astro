@@ -382,11 +382,11 @@ import siteConfig from '../data/site.json';
             setReactValue(email, CMS_LOGIN_EMAIL);
             emailFilled = true;
           }
+          // Hide the input only — never its parent. Decap renders the e-mail and
+          // password as siblings inside the <form>, so hiding the parent would
+          // take the password box and submit button down with it.
           // Reapplied on every pass, because a React re-render restores it.
           email.style.display = 'none';
-          if (email.parentElement && email.parentElement !== root) {
-            email.parentElement.style.display = 'none';
-          }
         }
 
         // Drop the loader as soon as Decap shows either its login form or the

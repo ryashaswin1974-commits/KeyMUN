@@ -17,10 +17,11 @@ backend:
   name: git-gateway
   branch: main
 
-# ─── LOCAL DEVELOPMENT ───────────────────────────────────────────────────────
-# Uncomment for `npm run dev:cms` to edit content directly on disk, with no
-# host or account needed. Comment it out again before deploying.
-# local_backend: true
+# ─── LOCAL EDITING ───────────────────────────────────────────────────────────
+# Lets `npm run dev:cms` edit content directly on disk with no account or login
+# at all. Only takes effect on localhost — Decap ignores it on a deployed site
+# and uses the backend above instead, so it is safe to leave enabled.
+local_backend: true
 # ─────────────────────────────────────────────────────────────────────────────
 
 media_folder: "public/images/uploads"
