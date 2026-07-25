@@ -5,6 +5,12 @@ The editor lives at `/admin` and asks for one thing: a password.
 There is no email field and no "Login with Netlify Identity" button. The email
 is filled in behind the scenes, so all you type is the password.
 
+**It is one shared password, not a per-person login.** Anyone who opens `/admin`
+and types the password gets in — there is no list of approved people, and nobody
+needs an account of their own. The email in the code is a single shared account
+the editor signs in as; visitors never see it. Hand the password to whoever
+should be able to edit the site, and take it back by changing it (see below).
+
 ---
 
 ## One-time Netlify setup
@@ -17,8 +23,9 @@ Do these in order, in your Netlify site dashboard.
 ### 2. Lock registration down
 **Identity → Registration → Invite only**
 
-Leave this on invite-only. It is what stops strangers from creating their own
-account and walking straight past the password.
+This does **not** limit who can use the password — everyone with it still gets
+in. It only stops strangers from registering accounts of their own, which would
+let them into the editor without knowing the password at all. Leave it on.
 
 ### 3. Enable Git Gateway
 **Identity → Services → Git Gateway → Enable Git Gateway**
@@ -26,7 +33,10 @@ account and walking straight past the password.
 This is what lets the editor commit changes back to GitHub. Without it, edits
 appear to save and then vanish on the next build.
 
-### 4. Create the editor account
+### 4. Create the shared editor account
+This is a one-time setup step, not a list you have to maintain — you invite this
+single account once, and from then on the password alone is what gets people in.
+
 **Identity → Invite users** → invite:
 
 ```
