@@ -188,7 +188,7 @@ collections:
               - { label: "Name", name: "name", widget: "string",
                   hint: "Signature name, e.g. the Secretary-General's name" }
               - { label: "Title", name: "title", widget: "string",
-                  hint: "e.g. Secretary-General, KeyMUN 2024" }
+                  hint: "e.g. Secretary-General, KeyMUN 2026" }
               - { label: "Photo", name: "photo", widget: "image", required: false }
               - { label: "Message", name: "message", widget: "text",
                   hint: "The body of the letter. Separate paragraphs with a blank line." }

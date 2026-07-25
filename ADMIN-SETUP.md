@@ -1,10 +1,11 @@
 # Admin Panel Setup
 
-The editor lives at `/admin`. You unlock it with a single password: **`keymun2026`**.
+The editor lives at `/admin`, behind a password: **`keymun2026`**.
 
-Behind that gate, the page quietly signs in to Netlify Identity for you, because
-Netlify only accepts content saves from a signed-in user. You never see that
-step — but it only works once the account below exists.
+Day to day, that password is all you type. The first time you use a new device
+(or after clearing site data) there is also a one-time Netlify sign-in, because
+saving an edit writes a real commit to GitHub and Netlify only accepts commits
+from a signed-in user. That sign-in is remembered afterwards.
 
 ---
 
@@ -18,88 +19,59 @@ Do these in order, in your Netlify site dashboard.
 ### 2. Lock registration down
 **Identity → Registration → Invite only**
 
-Leave this on invite-only. It is what stops strangers from signing themselves up
-to edit your site.
+Leave this on invite-only. It is what stops strangers from signing themselves
+up to edit your site.
 
 ### 3. Enable Git Gateway
 **Identity → Services → Git Gateway → Enable Git Gateway**
 
-This is what lets the editor commit your changes back to GitHub. Without it,
-edits appear to save and then vanish.
+This is what lets the editor commit changes back to GitHub. Without it, edits
+appear to save and then vanish on the next build.
 
-### 4. Create the editor account
-**Identity → Invite users** → invite `admin@keymun.org`
+### 4. Invite yourself
+**Identity → Invite users** → enter your email address.
 
-Open the invite email and set the password to exactly:
-
-```
-keymun2026
-```
-
-That is it. Visit `/admin`, type the password, and you are in.
+Open the invite email and choose a password. Those are your one-time sign-in
+credentials. Invite anyone else who needs to edit the site the same way — each
+person gets their own login, and you can revoke any of them individually.
 
 ---
 
-## Keeping the two passwords in sync
+## Changing the gate password
 
-There are two values, and they must match the account you created in step 4.
-Both live near the top of the `<script>` block in `src/pages/admin.astro`:
+`keymun2026` is set near the top of the `<script>` block in
+`src/pages/admin.astro`:
 
 ```js
-var PASSWORD = 'keymun2026';           // what you type on the gate
-var IDENTITY_EMAIL = 'admin@keymun.org';
-var IDENTITY_PASSWORD = 'keymun2026';  // must equal the Netlify account password
+var PASSWORD = 'keymun2026';
 ```
 
-To change the password later, update it in **both** places — in Netlify
-(Identity → the user → reset password) **and** in `IDENTITY_PASSWORD` — then
-rebuild and redeploy. If they drift apart, the gate still opens but saving
-breaks, and you will land on a "Login with Netlify Identity" screen instead.
+Change it, rebuild, and redeploy.
 
----
-
-## Please read: what this password does and does not protect
-
-`IDENTITY_EMAIL` and `IDENTITY_PASSWORD` ship inside the page and are readable
-by anyone who views the source of `/admin`. This is the unavoidable cost of a
-one-password login with no sign-in screen.
-
-In practice that means:
-
-- Someone who reads them can log in and **edit or delete site content**, and
-  those edits get committed to your GitHub repository.
-- It does **not** expose your Netlify account, your GitHub account, or anything
-  involving payment. The blast radius is this site's content.
-
-Reasonable precautions:
-
-- Keep Identity registration on **Invite only** (step 2).
-- Give this account **no other role** and do not reuse the password anywhere.
-- If it leaks, reset the password in Netlify, update `IDENTITY_PASSWORD`, and
-  redeploy.
-
-If you later want this properly secured, remove `IDENTITY_EMAIL` /
-`IDENTITY_PASSWORD` from `admin.astro`. The editor then falls back to a normal
-Netlify Identity sign-in — one real login per device, remembered afterwards,
-with nothing sensitive in the page source.
+Be aware this password sits in the page source and can be read by anyone who
+views it, so treat it as a convenience lock that keeps `/admin` from being
+casually stumbled into — not as real security. **The Netlify sign-in from step 4
+is what actually protects your content**, which is why step 2 matters: with
+registration left open, anyone could create their own account and the gate
+password would stop meaning anything.
 
 ---
 
 ## Troubleshooting
 
-**"Login with Netlify Identity" appears instead of the editor**
-Auto sign-in did not complete. Usual causes: the account from step 4 does not
-exist, its password does not match `IDENTITY_PASSWORD`, or Identity is not
-enabled. You can always click the button and sign in manually.
+**"Login with Netlify Identity" appears after entering the password**
+Normal on a new device — sign in once and it is remembered. If it appears every
+time, your browser is clearing site data between visits.
 
 **Edits save but disappear after the site rebuilds**
 Git Gateway (step 3) is not enabled, so changes were never committed.
 
 **"Error loading the CMS configuration"**
-`/admin/config.yml` was not reachable. Confirm it exists in `public/admin/`
-and that the deploy published it.
+`/admin/config.yml` was not reachable. Confirm it exists in `public/admin/` and
+that the deploy published it.
 
-**The editor never loads on localhost**
-Expected. Netlify Identity does not exist on `localhost`, so auto sign-in
-cannot work there. Use the deployed site, or run the local CMS proxy with
-`npm run cms` (and re-enable `local_backend: true` in `public/admin/config.yml`).
+**The editor will not sign in on localhost**
+Expected. Netlify Identity does not exist on `localhost`. To edit locally, run
+the local CMS proxy with `npm run cms` and re-enable `local_backend: true` in
+`public/admin/config.yml` — but remember to comment it out again before
+deploying.
