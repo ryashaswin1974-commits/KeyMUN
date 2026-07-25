@@ -314,6 +314,22 @@ import siteConfig from '../data/site.json';
   <script is:inline>
     (function () {
       var PASSWORD = 'keymun2026';
+
+      // ── Netlify Identity account used to authorize saves ──────────────────
+      // Decap writes each edit as a real git commit, and Netlify only accepts
+      // commits from a signed-in Identity user. These credentials let the page
+      // sign in for you, so the password above is the only thing you ever type.
+      //
+      // SECURITY: anyone who views the source of this page can read these and
+      // gain write access to the site's content. That is the accepted trade-off
+      // for a single-password login. Rotate them in Netlify if they leak, and
+      // keep Identity registration set to "Invite only".
+      //
+      // Setup: create this user under Netlify → Identity → Invite users, then
+      // set the password below to match. See ADMIN-SETUP.md.
+      var IDENTITY_EMAIL = 'admin@keymun.org';
+      var IDENTITY_PASSWORD = 'keymun2026';
+
       var gate = document.getElementById('pw-gate');
       var form = document.getElementById('pw-form');
       var input = document.getElementById('pw-input');
@@ -325,12 +341,51 @@ import siteConfig from '../data/site.json';
         setTimeout(function () { loader.remove(); }, 600);
       }
 
+      // Sign in to Netlify Identity with the stored account so the user never
+      // sees an identity screen. Resolves on success, rejects on any failure —
+      // callers treat rejection as non-fatal and fall back to the normal login
+      // button rather than leaving the page broken.
+      function identityAutoLogin() {
+        return new Promise(function (resolve, reject) {
+          var ni = window.netlifyIdentity;
+          if (!ni) return reject(new Error('Identity widget unavailable'));
+
+          // Safe to call even if the widget already self-initialised.
+          try { if (typeof ni.init === 'function') ni.init(); } catch (e) {}
+
+          // Already signed in from a previous visit — nothing to do.
+          try {
+            if (typeof ni.currentUser === 'function' && ni.currentUser()) return resolve('existing');
+          } catch (e) {}
+
+          // Use the widget's own GoTrue client so the session is persisted in
+          // exactly the shape Decap reads back when it boots.
+          var gotrue = ni.gotrue || (ni.store && ni.store.gotrue);
+          if (!gotrue || typeof gotrue.login !== 'function') {
+            return reject(new Error('GoTrue client unavailable'));
+          }
+
+          gotrue.login(IDENTITY_EMAIL, IDENTITY_PASSWORD, true)
+            .then(function () { resolve('signed-in'); })
+            .catch(reject);
+        });
+      }
+
       function launchCMS() {
-        // Reveal the boot loader, then load Decap CMS.
+        // Reveal the boot loader, then sign in and load Decap CMS.
         gate.classList.add('hidden');
         setTimeout(function () { if (gate) gate.remove(); }, 550);
         loader.classList.remove('hidden');
 
+        // Boot Decap only after the sign-in attempt settles, so git-gateway
+        // picks up the session. A failed sign-in still boots the editor (the
+        // user just gets the standard login button) instead of hanging.
+        identityAutoLogin().catch(function (err) {
+          console.warn('[admin] Identity auto-login unavailable:', err && err.message);
+        }).then(bootDecap);
+      }
+
+      function bootDecap() {
         var script = document.createElement('script');
         script.src = 'https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js';
         document.body.appendChild(script);
