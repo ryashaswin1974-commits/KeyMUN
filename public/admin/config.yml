@@ -1,12 +1,27 @@
+# ─── CMS BACKEND — MUST BE CONFIGURED FOR YOUR HOST ──────────────────────────
+# This decides where the /admin editor saves content. It is the ONLY part of
+# this project that depends on where the site is hosted. The public website
+# itself is plain static files and runs anywhere with no configuration.
+#
+# The setting below (git-gateway) only works on Netlify. If the site is hosted
+# anywhere else, the editor will load but sign-in will fail until this is
+# changed. See DEPLOYMENT.md for the options:
+#
+#   • Netlify        → keep git-gateway, then enable Identity + Git Gateway
+#   • GitHub Pages   → use the `github` backend (needs an OAuth app)
+#   • Anywhere else  → use the `github` backend, or edit content locally
+#
+# Editing content locally works on any host and needs no backend at all:
+# run `npm run dev:cms`, make changes, then rebuild and redeploy.
 backend:
   name: git-gateway
   branch: main
 
-# ─── LOCAL DEVELOPMENT ───────────────────────────────────────────────────────
-# When running locally with `npm run dev:cms`, this lets you edit content
-# directly on disk without needing Netlify or a git account.
-# Remove or comment out local_backend before deploying to production.
-# local_backend: true
+# ─── LOCAL EDITING ───────────────────────────────────────────────────────────
+# Lets `npm run dev:cms` edit content directly on disk with no account or login
+# at all. Only takes effect on localhost — Decap ignores it on a deployed site
+# and uses the backend above instead, so it is safe to leave enabled.
+local_backend: true
 # ─────────────────────────────────────────────────────────────────────────────
 
 media_folder: "public/images/uploads"

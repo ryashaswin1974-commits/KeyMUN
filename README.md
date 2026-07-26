@@ -1,8 +1,11 @@
-# KeyMUN 2024 — Conference Website
+# KeyMUN 2026 — Conference Website
 
-Official website for **KeyMUN 2024**, a Model United Nations conference running **October 2–4, 2024**.
+Official website for **KeyMUN 2026**, a Model United Nations conference running **October 2–4, 2026**.
 
-Built with [Astro 5](https://astro.build) + [Decap CMS](https://decapcms.org), deployed to [Netlify](https://netlify.com).
+Built with [Astro](https://astro.build) + [Decap CMS](https://decapcms.org). The build produces
+plain static HTML/CSS/JS and runs on any static host.
+
+> **Deploying this site? Start with [DEPLOYMENT.md](DEPLOYMENT.md).**
 
 ---
 
@@ -102,7 +105,6 @@ keymun-website/
 │       ├── global.css          # Design tokens (CSS custom properties)
 │       ├── reset.css           # CSS reset
 │       └── typography.css      # Typography classes
-├── netlify.toml                # Netlify build + headers config
 ├── astro.config.mjs
 ├── tsconfig.json
 └── package.json
@@ -116,9 +118,13 @@ The website uses **Decap CMS** (formerly Netlify CMS) as a git-based headless CM
 
 ### Accessing the Admin Panel
 
-1. Go to `https://your-site.netlify.app/admin/`
-2. Log in with your Netlify Identity credentials
-3. Make changes — they commit directly to the repository, triggering a rebuild
+1. Go to `/admin/` on the deployed site
+2. Enter the admin password (set in `src/pages/admin.astro`)
+3. Make changes — they commit to the repository, triggering a rebuild
+
+The editor needs a CMS backend configured for wherever the site is hosted;
+see [DEPLOYMENT.md](DEPLOYMENT.md). Content can also be edited locally with
+`npm run dev:cms`, or directly as Markdown in `src/content/`.
 
 ### Content Types
 
@@ -133,16 +139,16 @@ The website uses **Decap CMS** (formerly Netlify CMS) as a git-based headless CM
 
 ## Deployment
 
-### Netlify (Recommended)
+**Full instructions are in [DEPLOYMENT.md](DEPLOYMENT.md).** In short:
 
-1. Push the repository to GitHub/GitLab.
-2. Connect the repo in [Netlify](https://app.netlify.com) → **Add new site → Import an existing project**.
-3. Build settings are auto-detected from `netlify.toml`:
-   - Build command: `npm run build`
-   - Publish directory: `dist`
-4. Enable **Netlify Identity** in Site Settings → Identity.
-5. Enable **Git Gateway** in Identity → Services.
-6. Invite content editors via Identity → Invite users.
+| Setting | Value |
+|---|---|
+| Build command | `npm run build` |
+| Publish directory | `dist` |
+| Node version | **22.12 or newer** (required — older versions fail the build) |
+
+Or build locally with `npm run build` and upload the contents of `dist/` to any
+web server.
 
 ### Other Platforms
 
